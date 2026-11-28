@@ -1,0 +1,1726 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StandBy v2 для Samsung Galaxy A56 5G — Full Edition</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/d3-geo@3/dist/d3-geo.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-amoled: #000000;
+      --card-bg: transparent;
+      --card-bg-elevated: rgba(255, 255, 255, 0.04);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --card-radius: 26px;
+      --text-primary: #FFFFFF;
+      --text-secondary: rgba(235, 235, 245, 0.62);
+      --text-tertiary: rgba(235, 235, 245, 0.36);
+      --accent-red: #FF453A;
+      --accent-orange: #FF9F0A;
+      --accent-blue: #0A84FF;
+      --accent-green: #30D158;
+      --accent-purple: #BF5AF2;
+      --clock-text: #FFFFFF;
+      --clock-sec-text: #FF9F0A;
+      --glow-accent: rgba(255, 159, 10, 0.22);
+      --surface-shine: linear-gradient(155deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.012) 48%, rgba(255, 255, 255, 0) 100%);
+    }
+
+    body.night-mode {
+      --card-bg-elevated: rgba(255, 59, 48, 0.06);
+      --card-border: rgba(255, 59, 48, 0.22);
+      --text-primary: #FF453A;
+      --text-secondary: rgba(255, 69, 58, 0.72);
+      --text-tertiary: rgba(255, 69, 58, 0.45);
+      --accent-red: #FF3B30;
+      --accent-orange: #FF453A;
+      --accent-blue: #FF6961;
+      --accent-green: #FF453A;
+      --accent-purple: #FF6961;
+      --clock-text: #FF453A;
+      --clock-sec-text: #FF6961;
+      --glow-accent: rgba(255, 59, 48, 0.24);
+      --surface-shine: linear-gradient(155deg, rgba(255, 69, 58, 0.08) 0%, rgba(255, 59, 48, 0.015) 50%, rgba(255, 59, 48, 0) 100%);
+    }
+
+    body.hide-seconds #clockSecondsWrap {
+      display: none;
+    }
+
+    body.hide-seconds #clockDigitsGrid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", sans-serif;
+      background:
+        radial-gradient(circle at 22% 12%, rgba(56, 189, 248, 0.14) 0%, transparent 42%),
+        radial-gradient(circle at 80% 18%, rgba(191, 90, 242, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 50% 85%, rgba(255, 159, 10, 0.09) 0%, transparent 50%),
+        linear-gradient(180deg, #161822 0%, #090a0f 100%);
+      color: #f5f5f7;
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      overflow-x: hidden;
+      transition: background 0.6s ease;
+    }
+
+    body.night-mode {
+      background:
+        radial-gradient(circle at 50% 20%, rgba(255, 59, 48, 0.11) 0%, transparent 48%),
+        linear-gradient(180deg, #120708 0%, #050507 100%);
+    }
+
+    body.night-mode .night-tint {
+      filter: grayscale(1) sepia(1) hue-rotate(-55deg) saturate(4) brightness(0.82) !important;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum";
+    }
+
+    .phone-wrapper {
+      width: 100%;
+      max-width: 980px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 6px 0;
+    }
+
+    .galaxy-a56-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 19.5 / 9;
+      max-height: 460px;
+      background: linear-gradient(145deg, #343740 0%, #17191f 48%, #262932 100%);
+      border-radius: 42px;
+      padding: 11px;
+      box-shadow:
+        0 34px 80px rgba(0, 0, 0, 0.82),
+        0 0 42px var(--glow-accent),
+        0 0 0 1.5px rgba(255, 255, 255, 0.16),
+        inset 0 1px 2px rgba(255, 255, 255, 0.28);
+      transition: transform 0.35s ease, box-shadow 0.45s ease;
+    }
+
+    .galaxy-a56-frame:hover {
+      box-shadow:
+        0 38px 90px rgba(0, 0, 0, 0.88),
+        0 0 56px var(--glow-accent),
+        0 0 0 1.5px rgba(255, 255, 255, 0.22),
+        inset 0 1px 2px rgba(255, 255, 255, 0.34);
+    }
+
+    .hw-btn-volume {
+      position: absolute;
+      top: -3px;
+      left: 22%;
+      width: 8%;
+      height: 3px;
+      background: #3a3d45;
+      border-radius: 3px 3px 0 0;
+    }
+
+    .hw-btn-power {
+      position: absolute;
+      top: -3px;
+      left: 33%;
+      width: 5%;
+      height: 3px;
+      background: #3a3d45;
+      border-radius: 3px 3px 0 0;
+    }
+
+    .galaxy-screen-bezel {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: #000000;
+      border-radius: 32px;
+      overflow: hidden;
+      box-shadow: inset 0 0 0 2px #050505;
+    }
+
+    .punch-hole-camera {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #1d283a 0%, #050608 65%, #000000 100%);
+      box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.08), inset 0 0 2px rgba(70, 130, 220, 0.4);
+      z-index: 50;
+      pointer-events: none;
+    }
+
+    .amoled-canvas {
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-amoled);
+      color: var(--text-primary);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.8s ease-in-out, color 0.35s ease;
+    }
+
+    .pager-viewport {
+      flex: 1;
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      position: relative;
+      cursor: grab;
+    }
+
+    .pager-viewport:active {
+      cursor: grabbing;
+    }
+
+    .pager-track {
+      display: flex;
+      width: 300%;
+      height: 100%;
+      transition: transform 0.42s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+
+    .pager-slide {
+      width: 33.3333%;
+      height: 100%;
+      padding: 14px 18px 14px 36px;
+      display: flex;
+      align-items: stretch;
+      gap: 14px;
+    }
+
+    .apple-card {
+      position: relative;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--card-radius);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 10px 24px rgba(0, 0, 0, 0.45);
+      transition: border-color 0.35s ease, border-radius 0.3s ease, box-shadow 0.35s ease, transform 0.2s ease;
+      overflow: hidden;
+    }
+
+    .apple-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--surface-shine);
+      pointer-events: none;
+      opacity: 0.85;
+    }
+
+    .digit-box {
+      background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.05) 0%, transparent 75%);
+      border: 1px solid var(--card-border);
+      border-radius: calc(var(--card-radius) - 6px);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+      transition: border-color 0.35s ease, border-radius 0.3s ease, box-shadow 0.35s ease;
+    }
+
+    .digit-value {
+      display: inline-block;
+      text-shadow: 0 2px 14px rgba(255, 255, 255, 0.14);
+      transition: color 0.35s ease, text-shadow 0.35s ease;
+    }
+
+    #clockSeconds {
+      text-shadow: 0 0 18px var(--glow-accent);
+    }
+
+    .digit-animate {
+      animation: digitFlipIn 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .second-animate {
+      animation: secondFadeIn 0.28s ease-out;
+    }
+
+    @keyframes digitFlipIn {
+      0% {
+        opacity: 0.35;
+        transform: translateY(14%) scale(0.97);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes secondFadeIn {
+      0% {
+        opacity: 0.45;
+        transform: scale(0.98);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .src-pill {
+      font-size: 9px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--card-bg-elevated);
+      border: 1px solid var(--card-border);
+      color: var(--accent-blue);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: opacity 0.2s ease;
+    }
+    .src-pill:active { opacity: 0.6; }
+
+    .country-hit { fill: transparent; transition: fill 0.15s ease; cursor: pointer; }
+    .country-hit:hover, .country-hit.active { fill: rgba(255, 255, 255, 0.09); }
+    body.night-mode .country-hit:hover, body.night-mode .country-hit.active { fill: rgba(255, 69, 58, 0.14); }
+
+    /* iOS-style toggle switch */
+    .toggle-switch { position: relative; display: inline-flex; align-items: center; width: 32px; height: 18px; border-radius: 999px; cursor: pointer; transition: background 0.25s ease; flex-shrink: 0; }
+    .toggle-switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+    .toggle-switch .thumb { position: absolute; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform 0.22s cubic-bezier(0.34,1.56,0.64,1), background 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.4); }
+    .toggle-switch input:checked ~ .thumb { transform: translateX(14px); }
+    .toggle-switch.on { background: var(--accent-blue); }
+    .toggle-switch.off { background: rgba(255,255,255,0.18); }
+    body.night-mode .toggle-switch.on { background: var(--accent-red); }
+
+    /* Connector source chip */
+    .src-chip { font-size: 9px; font-weight: 600; padding: 2px 7px; border-radius: 999px; background: var(--card-bg-elevated); border: 1px solid var(--card-border); color: var(--text-secondary); cursor: pointer; white-space: nowrap; transition: all 0.15s ease; }
+    .src-chip.active { background: var(--accent-blue); color: #fff; border-color: transparent; }
+    body.night-mode .src-chip.active { background: var(--accent-red); }
+
+    .apple-scroll::-webkit-scrollbar {
+      width: 3px;
+    }
+    .apple-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .apple-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 99px;
+    }
+
+    @media (max-width: 768px) {
+      body {
+        padding: 8px;
+      }
+      .galaxy-a56-frame {
+        border-radius: 26px;
+        padding: 7px;
+        aspect-ratio: 18 / 9.5;
+      }
+      .galaxy-screen-bezel {
+        border-radius: 20px;
+      }
+      .punch-hole-camera {
+        left: 9px;
+        width: 10px;
+        height: 10px;
+      }
+      .pager-slide {
+        padding: 10px 10px 10px 22px;
+        gap: 8px;
+      }
+      .apple-card {
+        border-radius: min(var(--card-radius), 18px);
+      }
+    }
+
+    @media (max-width: 520px) {
+      .galaxy-a56-frame {
+        border-radius: 20px;
+        padding: 5px;
+        aspect-ratio: 16.5 / 9.8;
+      }
+      .galaxy-screen-bezel {
+        border-radius: 16px;
+      }
+      .pager-slide {
+        padding: 8px 8px 8px 18px;
+        gap: 6px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Заголовок превью -->
+  <div class="w-full max-w-[980px] mb-2 flex items-center justify-between gap-2 px-1 sm:px-2">
+    <div class="flex items-center gap-2 min-w-0">
+      <div class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse shrink-0"></div>
+      <div class="min-w-0">
+        <h1 id="headerTitle" class="text-xs sm:text-base font-semibold tracking-tight text-white truncate">Galaxy A56 5G • StandBy v2 (Full)</h1>
+        <p id="headerSubtitle" class="text-[10px] sm:text-[11px] text-zinc-400 truncate">Auto/Manual Night Mode • Always-On AMOLED Shift • Widget Customization</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Навигация по страницам -->
+  <div class="w-full max-w-[980px] mb-2 flex flex-wrap items-center justify-center sm:justify-start gap-1.5 px-1 sm:px-2">
+    <button onclick="goToPage(0)" id="tab-0" class="px-2.5 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-medium bg-white text-black transition cursor-pointer">
+      1. Главная
+    </button>
+    <button onclick="goToPage(1)" id="tab-1" class="px-2.5 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-medium bg-zinc-800/80 text-zinc-300 hover:bg-zinc-700 transition cursor-pointer">
+      2. Музыка • Календарь • Уведомления
+    </button>
+    <button onclick="goToPage(2)" id="tab-2" class="px-2.5 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-medium bg-zinc-800/80 text-zinc-300 hover:bg-zinc-700 transition cursor-pointer">
+      3. World Map
+    </button>
+  </div>
+
+  <!-- Корпус Galaxy A56 5G -->
+  <div class="phone-wrapper">
+    <div class="galaxy-a56-frame">
+      <div class="hw-btn-volume"></div>
+      <div class="hw-btn-power"></div>
+
+      <div class="galaxy-screen-bezel">
+        <div class="punch-hole-camera" title="Galaxy A56 Camera"></div>
+
+        <div id="amoledCanvas" class="amoled-canvas">
+          <div id="pagerViewport" class="pager-viewport">
+            <div id="pagerTrack" class="pager-track">
+
+              <!-- СТРАНИЦА 1: ГЛАВНАЯ -->
+              <section class="pager-slide">
+                <div id="leftColumnPage1" class="w-[33%] h-full flex flex-col justify-between gap-2.5">
+                  <div class="flex-1 min-h-0 apple-card p-3 sm:p-3.5 flex flex-col justify-between">
+                    <div class="flex items-center justify-between">
+                      <span id="lblTime" class="text-[10px] font-semibold uppercase tracking-wider" style="color: var(--text-secondary);">Время</span>
+                      <div class="flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[10px] font-semibold tabular-nums" style="background: var(--card-bg-elevated); color: var(--accent-green);">
+                        <i data-lucide="battery-charging" class="w-3 h-3"></i>
+                        <span>84%</span>
+                      </div>
+                    </div>
+
+                    <div id="clockDigitsGrid" class="grid grid-cols-3 gap-1.5 my-auto">
+                      <div class="digit-box aspect-[3.8/4.2]">
+                        <span id="clockHours" class="digit-value tabular-nums text-xl sm:text-3xl md:text-[34px] font-bold tracking-tight" style="color: var(--clock-text);">20</span>
+                      </div>
+                      <div class="digit-box aspect-[3.8/4.2]">
+                        <span id="clockMinutes" class="digit-value tabular-nums text-xl sm:text-3xl md:text-[34px] font-bold tracking-tight" style="color: var(--clock-text);">19</span>
+                      </div>
+                      <div id="clockSecondsWrap" class="digit-box aspect-[3.8/4.2]">
+                        <span id="clockSeconds" class="digit-value tabular-nums text-lg sm:text-2xl md:text-[28px] font-bold tracking-tight" style="color: var(--clock-sec-text);">00</span>
+                      </div>
+                    </div>
+
+                    <div class="pt-1.5 border-t flex items-end justify-between gap-1" style="border-color: var(--card-border);">
+                      <div class="min-w-0">
+                        <div id="dateWeekday" class="text-[9px] font-bold uppercase tracking-wider" style="color: var(--accent-red);">Суббота</div>
+                        <div class="text-[11px] sm:text-xs font-semibold tabular-nums truncate">
+                          <span id="dateDay">28</span> <span id="dateMonth">Ноября</span> <span id="dateYear" style="color: var(--text-tertiary);">2026</span>
+                        </div>
+                      </div>
+                      <div class="text-right text-[9px] tabular-nums shrink-0" style="color: var(--text-tertiary);">
+                      <div class="flex items-center gap-1.5">
+                        <i data-lucide="plug-zap" class="w-2.5 h-2.5"></i>
+                        <div id="lblCharging">Зарядка</div>
+                      </div>
+                      <div id="lblChargingEta" style="color: var(--text-secondary);">~28 мин</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div id="weatherWidgetCard" class="flex-1 min-h-0 apple-card p-3 sm:p-3.5 flex flex-col justify-between">
+                    <div class="flex items-center justify-between gap-2">
+                      <div class="flex items-center gap-2 min-w-0">
+                        <i data-lucide="cloud-sun" class="w-7 h-7 sm:w-8 sm:h-8 shrink-0" style="color: var(--accent-orange);"></i>
+                        <div class="min-w-0">
+                          <div id="weatherTemp" class="text-xl sm:text-2xl font-semibold tabular-nums leading-none">+14°</div>
+                          <div id="weatherCondition" class="text-[10px] truncate mt-0.5" style="color: var(--text-secondary);">Переменная облачность</div>
+                        </div>
+                      </div>
+                      <div class="text-right shrink-0">
+                        <button id="pill-weather" onclick="cycleSource('weather')" class="src-pill mb-1"></button>
+                        <div id="weatherCity" class="text-[10px] font-semibold uppercase tracking-wider" style="color: var(--text-secondary);">Ташкент</div>
+                        <div id="weatherHiLo" class="text-[9px] tabular-nums" style="color: var(--text-tertiary);">Макс +16° • Мин +6°</div>
+                      </div>
+                    </div>
+
+                    <div class="grid grid-cols-4 gap-1 pt-1.5 border-t text-center tabular-nums" style="border-color: var(--card-border);">
+                      <div class="py-1 px-0.5 rounded-lg flex flex-col items-center gap-0.5" style="background: var(--card-bg-elevated);">
+                        <div class="text-[8px]" style="color: var(--text-tertiary);">21:00</div>
+                        <i data-lucide="moon" class="w-3 h-3" style="color: var(--text-secondary);"></i>
+                        <div class="text-[10px] font-semibold">+11°</div>
+                      </div>
+                      <div class="py-1 px-0.5 rounded-lg flex flex-col items-center gap-0.5" style="background: var(--card-bg-elevated);">
+                        <div class="text-[8px]" style="color: var(--text-tertiary);">00:00</div>
+                        <i data-lucide="moon" class="w-3 h-3" style="color: var(--text-secondary);"></i>
+                        <div class="text-[10px] font-semibold">+8°</div>
+                      </div>
+                      <div class="py-1 px-0.5 rounded-lg flex flex-col items-center gap-0.5" style="background: var(--card-bg-elevated);">
+                        <div class="text-[8px]" style="color: var(--text-tertiary);">03:00</div>
+                        <i data-lucide="cloud-fog" class="w-3 h-3" style="color: var(--text-secondary);"></i>
+                        <div class="text-[10px] font-semibold">+6°</div>
+                      </div>
+                      <div class="py-1 px-0.5 rounded-lg flex flex-col items-center gap-0.5" style="background: var(--card-bg-elevated);">
+                        <div class="text-[8px]" style="color: var(--text-tertiary);">06:00</div>
+                        <i data-lucide="cloud-sun" class="w-3 h-3" style="color: var(--accent-orange);"></i>
+                        <div class="text-[10px] font-semibold">+7°</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="w-[67%] h-full apple-card p-3 sm:p-4 flex flex-col">
+                  <div class="flex items-center justify-between mb-2">
+                    <div class="flex items-center gap-2">
+                      <div class="w-5 h-5 rounded-full flex items-center justify-center" style="background: rgba(10, 132, 255, 0.18); color: var(--accent-blue);">
+                        <i data-lucide="check" class="w-3 h-3" style="stroke-width:2.5"></i>
+                      </div>
+                      <span id="lblTasksTitle" class="text-xs sm:text-sm font-semibold tracking-tight">Задачи</span>
+                      <span id="taskCounter" class="text-[11px] font-semibold px-1.5 py-0.5 rounded-md tabular-nums" style="background: var(--card-bg-elevated); color: var(--text-secondary);">2</span>
+                    </div>
+
+                    <div class="flex items-center gap-1.5"><button id="pill-tasks" onclick="cycleSource('tasks')" class="src-pill"></button><button onclick="toggleQuickAdd()" id="btnAddTask" class="text-[11px] font-medium px-2 py-1 rounded-full transition cursor-pointer flex items-center gap-1" style="background: var(--card-bg-elevated); color: var(--accent-blue);">
+                      <i data-lucide="plus" class="w-3 h-3"></i><span id="btnAddTaskLabel">Добавить</span>
+                    </button></div>
+                  </div>
+
+                  <div id="quickAddBox" class="hidden mb-2 flex gap-1.5">
+                    <input id="quickTaskInput" type="text" placeholder="Новая задача в Room..."
+                      class="w-full text-xs px-2.5 py-1.5 rounded-xl outline-none border"
+                      style="background: var(--card-bg-elevated); border-color: var(--card-border); color: var(--text-primary);"
+                      onkeydown="if(event.key==='Enter') addNewTask()">
+                    <button onclick="addNewTask()" class="px-2.5 py-1 rounded-xl text-xs font-semibold cursor-pointer" style="background: var(--accent-blue); color: #fff;">OK</button>
+                  </div>
+
+                  <div id="tasksList" class="flex-1 overflow-y-auto apple-scroll space-y-2 pr-0.5"></div>
+                </div>
+              </section>
+
+              <!-- СТРАНИЦА 2: МУЗЫКА • КАЛЕНДАРЬ • УВЕДОМЛЕНИЯ -->
+              <section class="pager-slide">
+                <div class="w-[34%] h-full min-h-0 apple-card p-3 sm:p-4 flex flex-col justify-between">
+                  <div class="flex items-center justify-between">
+                    <span id="lblMusicTitle" class="text-[10px] font-semibold uppercase tracking-wider" style="color: var(--text-secondary);">Музыка</span>
+                    <span id="musicAutoBadge" class="text-[9px] px-2 py-0.5 rounded-full font-medium" style="background: var(--card-bg-elevated); color: var(--accent-purple);">Авто • MediaSession</span>
+                  </div>
+
+                  <div class="flex flex-col items-center text-center my-auto py-2">
+                    <div id="playerBadge" class="flex items-center gap-1.5 mb-2 px-2 py-0.5 rounded-full text-[10px] font-semibold"></div>
+                    <div id="albumCover" class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl flex items-center justify-center text-4xl sm:text-5xl shadow-lg mb-3 night-tint" style="background: linear-gradient(135deg, #FF453A 0%, #5E5CE6 100%);">
+                      🌃
+                    </div>
+                    <div id="trackTitle" class="text-xs sm:text-sm font-semibold truncate w-full">Midnight City (Ambient Mix)</div>
+                    <div id="trackArtist" class="text-[10px] truncate w-full mt-0.5" style="color: var(--text-secondary);">M83 • Hurry Up, We're Dreaming</div>
+                  </div>
+
+                  <div>
+                    <div class="w-full h-1 rounded-full overflow-hidden mb-1" style="background: var(--card-bg-elevated);">
+                      <div id="trackProgress" class="h-full rounded-full transition-all duration-300" style="width: 42%; background: var(--text-primary);"></div>
+                    </div>
+                    <div class="flex items-center justify-between text-[9px] tabular-nums mb-2.5" style="color: var(--text-tertiary);">
+                      <span id="trackCurrentTime">1:42</span>
+                      <span id="trackTotalTime">4:03</span>
+                    </div>
+
+                    <div class="flex items-center justify-center gap-4">
+                      <button onclick="prevTrack()" class="p-2 rounded-full transition cursor-pointer" style="background: var(--card-bg-elevated);" aria-label="Previous track">
+                        <i data-lucide="skip-back" class="w-4 h-4"></i>
+                      </button>
+                      <button onclick="togglePlayPause()" class="p-2.5 rounded-full transition cursor-pointer" style="background: var(--text-primary); color: var(--bg-amoled);" aria-label="Play or pause">
+                        <i id="pauseIcon" data-lucide="pause" class="w-4 h-4"></i>
+                        <i id="playIcon" data-lucide="play" class="w-4 h-4 hidden"></i>
+                      </button>
+                      <button onclick="nextTrack()" class="p-2 rounded-full transition cursor-pointer" style="background: var(--card-bg-elevated);" aria-label="Next track">
+                        <i data-lucide="skip-forward" class="w-4 h-4"></i>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="w-[33%] h-full min-h-0 apple-card p-3 sm:p-4 flex flex-col justify-between">
+                  <div class="flex items-center justify-between">
+                    <span id="calMonthTitle" class="text-xs font-bold uppercase tracking-wider" style="color: var(--accent-red);">Ноябрь 2026</span>
+                    <button id="pill-calendar" onclick="cycleSource('calendar')" class="src-pill"></button>
+                  </div>
+
+                  <div id="calWeekdaysRow" class="grid grid-cols-7 gap-0.5 text-center text-[9px] font-semibold mt-1" style="color: var(--text-tertiary);"></div>
+
+                  <div id="miniCalendarGrid" class="grid grid-cols-7 gap-0.5 text-center text-[11px] sm:text-xs tabular-nums flex-1 items-center mt-0.5"></div>
+                </div>
+
+                <div class="w-[33%] h-full min-h-0 apple-card p-3 sm:p-4 flex flex-col">
+                  <div class="flex items-center justify-between mb-2">
+                    <div class="flex items-center gap-1.5">
+                      <i data-lucide="bell" class="w-3.5 h-3.5" style="color: var(--text-secondary);"></i>
+                      <span id="lblNotificationsTitle" class="text-[10px] font-semibold uppercase tracking-wider" style="color: var(--text-secondary);">Уведомления</span>
+                    </div>
+                    <span class="text-[9px] px-2 py-0.5 rounded-full font-medium flex items-center gap-1" style="background: var(--card-bg-elevated); color: var(--accent-blue);"><i data-lucide="radio" class="w-2.5 h-2.5"></i>System</span>
+                  </div>
+                  <div id="notificationsList" class="flex-1 overflow-y-auto apple-scroll space-y-2 pr-0.5"></div>
+                </div>
+              </section>
+
+              <!-- СТРАНИЦА 3: WORLD MAP -->
+              <section class="pager-slide !p-0">
+                <div class="w-full h-full flex items-center justify-center relative">
+                  <svg id="worldDotMapSvg" viewBox="0 0 800 360" class="w-full h-full" preserveAspectRatio="xMidYMid slice"></svg>
+                <div class="absolute left-6 bottom-3 px-2.5 py-1 rounded-full text-[10px] font-medium tabular-nums flex items-center gap-1.5 pointer-events-none"
+                    style="background: rgba(255,255,255,0.06); border: 1px solid var(--card-border); color: var(--text-secondary); backdrop-filter: blur(10px);">
+                    <i data-lucide="map-pin" class="w-2.5 h-2.5" style="color: var(--accent-red);"></i>
+                    <span id="mapCityLabel">Tashkent</span>
+                    <span id="mapInfoExtra" style="color: var(--text-tertiary);">41.3°N 69.2°E</span>
+                  </div>
+                </div>
+              </section>
+
+            </div>
+          </div>
+        </div>
+
+        <!-- Кнопка настроек в правом нижнем углу экрана -->
+        <button onclick="openSettingsModal()" id="screenSettingsBtn" title="Settings" aria-label="Settings"
+          class="absolute right-3 bottom-3 z-40 w-8 h-8 rounded-full flex items-center justify-center transition hover:scale-105 active:scale-95 cursor-pointer"
+          style="background: rgba(255, 255, 255, 0.08); border: 1px solid var(--card-border); color: var(--text-secondary); backdrop-filter: blur(8px);">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+        </button>
+
+        <!-- Отдельное окно настроек (правая панель, чтобы видеть изменения в реальном времени) -->
+        <div id="settingsModal" class="hidden absolute inset-0 z-50 flex items-stretch justify-end p-2.5"
+          style="background: rgba(0, 0, 0, 0.28);"
+          onclick="if(event.target===this) closeSettingsModal()">
+          <div class="w-[66%] sm:w-[58%] h-full rounded-2xl border p-3 flex flex-col overflow-hidden shadow-2xl"
+            style="background: rgba(14, 15, 20, 0.92); border-color: var(--card-border); color: var(--text-primary); backdrop-filter: blur(18px);">
+
+            <div class="flex items-center justify-between pb-2 mb-2 border-b shrink-0" style="border-color: var(--card-border);">
+              <div class="flex items-center gap-1.5">
+                <i data-lucide="settings-2" class="w-3.5 h-3.5" style="color: var(--text-secondary);"></i>
+                <h2 id="settingsModalTitle" class="text-xs font-semibold tracking-tight">Настройки</h2>
+              </div>
+              <button onclick="closeSettingsModal()" aria-label="Close settings"
+                class="w-6 h-6 rounded-full flex items-center justify-center transition hover:opacity-80 cursor-pointer"
+                style="background: var(--card-bg-elevated); color: var(--text-secondary);">
+                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+
+            <div class="flex-1 overflow-y-auto apple-scroll pr-1 space-y-3 text-[10px] sm:text-[11px]">
+
+              <!-- Тема -->
+              <div>
+                <div id="secThemeTitle" class="text-[9px] font-semibold uppercase tracking-wider mb-1.5" style="color: var(--text-tertiary);">Тема</div>
+                <div class="flex flex-wrap gap-1.5">
+                  <button onclick="setThemeMode('auto')" id="themeBtn-auto" class="px-2.5 py-1 rounded-xl cursor-pointer flex items-center gap-1.5 transition-all">
+                    <i data-lucide="monitor" class="w-3 h-3"></i>Auto
+                  </button>
+                  <button onclick="setThemeMode('day')" id="themeBtn-day" class="px-2.5 py-1 rounded-xl cursor-pointer flex items-center gap-1.5 transition-all">
+                    <i data-lucide="sun" class="w-3 h-3"></i>Light
+                  </button>
+                  <button onclick="setThemeMode('night')" id="themeBtn-night" class="px-2.5 py-1 rounded-xl cursor-pointer flex items-center gap-1.5 transition-all">
+                    <i data-lucide="moon" class="w-3 h-3"></i>Night
+                  </button>
+                </div>
+              </div>
+
+              <!-- Оформление -->
+              <div>
+                <div id="secAppearanceTitle" class="text-[9px] font-semibold uppercase tracking-wider mb-1.5" style="color: var(--text-tertiary);">Оформление</div>
+                <div class="flex items-center gap-2 mb-2">
+                  <i data-lucide="palette" class="w-3 h-3 shrink-0" style="color: var(--text-secondary);"></i>
+                  <span id="lblAccent" class="font-medium shrink-0" style="color: var(--text-secondary);">Акцент:</span>
+                  <div class="flex gap-1.5">
+                    <button onclick="setAccent('#FF9F0A')" class="w-4 h-4 rounded-full bg-[#FF9F0A] border border-white/30 cursor-pointer" title="Amber"></button>
+                    <button onclick="setAccent('#0A84FF')" class="w-4 h-4 rounded-full bg-[#0A84FF] border border-white/30 cursor-pointer" title="Blue"></button>
+                    <button onclick="setAccent('#30D158')" class="w-4 h-4 rounded-full bg-[#30D158] border border-white/30 cursor-pointer" title="Green"></button>
+                    <button onclick="setAccent('#BF5AF2')" class="w-4 h-4 rounded-full bg-[#BF5AF2] border border-white/30 cursor-pointer" title="Purple"></button>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <i data-lucide="radius" class="w-3 h-3 shrink-0" style="color: var(--text-secondary);"></i>
+                  <span id="lblRadius" class="font-medium shrink-0" style="color: var(--text-secondary);">Скругление:</span>
+                  <div class="flex gap-1.5">
+                    <button onclick="setRadius('14px')" id="btnRadiusSharp" class="px-2 py-0.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 cursor-pointer">14</button>
+                    <button onclick="setRadius('26px')" id="btnRadiusApple" class="px-2 py-0.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 cursor-pointer">26</button>
+                    <button onclick="setRadius('34px')" id="btnRadiusSoft" class="px-2 py-0.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 cursor-pointer">34</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Время и виджеты (switch) -->
+              <div>
+                <div id="secTimeTitle" class="text-[9px] font-semibold uppercase tracking-wider mb-1.5" style="color: var(--text-tertiary);">Время и виджеты</div>
+                <div class="space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span class="flex items-center gap-1.5" style="color: var(--text-secondary);">
+                      <i data-lucide="clock" class="w-3 h-3"></i>Tashkent • UTC+5
+                    </span>
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <span class="flex items-center gap-1.5" style="color: var(--text-secondary);">
+                      <i data-lucide="timer" class="w-3 h-3"></i>
+                      <span id="secondsLabel">Секунды</span>
+                    </span>
+                    <label class="toggle-switch on" id="secondsToggleSwitch" onclick="toggleSecondsDisplay()">
+                      <input type="checkbox" checked readonly>
+                      <span class="thumb"></span>
+                    </label>
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <span class="flex items-center gap-1.5" style="color: var(--text-secondary);">
+                      <i data-lucide="clock-4" class="w-3 h-3"></i>
+                      <span id="timeFormatLabel">Формат 24ч</span>
+                    </span>
+                    <label class="toggle-switch off" id="timeFormatSwitch" onclick="toggleTimeFormat()">
+                      <input type="checkbox" readonly>
+                      <span class="thumb"></span>
+                    </label>
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <span class="flex items-center gap-1.5" style="color: var(--text-secondary);">
+                      <i data-lucide="cloud-sun" class="w-3 h-3"></i>
+                      <span id="weatherSwitchLabel">Погода</span>
+                    </span>
+                    <label class="toggle-switch on" id="weatherToggleSwitch" onclick="toggleWeatherWidget()">
+                      <input type="checkbox" checked readonly>
+                      <span class="thumb"></span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Язык -->
+              <div>
+                <div id="secLangTitle" class="text-[9px] font-semibold uppercase tracking-wider mb-1" style="color: var(--text-tertiary);">Язык</div>
+                <span id="langSystemBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-zinc-800 text-zinc-300">
+                  <i data-lucide="globe" class="w-3 h-3"></i>Система
+                </span>
+              </div>
+
+              <!-- Коннекторы -->
+              <div>
+                <div id="secConnectorsTitle" class="text-[9px] font-semibold uppercase tracking-wider mb-1.5" style="color: var(--text-tertiary);">Коннекторы</div>
+                <div id="connectorRows" class="space-y-2"></div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const I18N = {
+      uz: {
+        locale: 'uz-UZ',
+        headerTitle: 'Galaxy A56 5G • StandBy v2 (Full)',
+        headerSubtitle: 'Avto/Qo‘lda Night Mode • Doimiy AMOLED Shift • Vidjet Sozlamalari',
+        customizeBtn: '🎨 Sozlash',
+        accent: 'Urg‘u:',
+        radius: 'Burchak:',
+        radiusSharp: 'Keskin',
+        radiusApple: 'Apple',
+        radiusSoft: 'Yumshoq',
+        secondsOn: 'Soniya: ON',
+        secondsOff: 'Soniya: OFF',
+        weatherOn: 'Ob-havo: ON',
+        weatherOff: 'Ob-havo: OFF',
+        tab0: '1. Asosiy',
+        tab1: '2. Musiqa • Taqvimi • Bildirishnomalar',
+        tab2: '3. World Map',
+        time: 'Vaqt',
+        charging: 'Quvvatlash',
+        chargingEta: '~28 daq',
+        weatherCond: 'O‘zgaruvchan bulutli',
+        weatherCity: 'Toshkent',
+        weatherHiLo: 'Maks +16° • Min +6°',
+        tasksTitle: 'Vazifalar',
+        addTask: '+ Qo‘shish',
+        taskPlaceholder: 'Room’ga yangi vazifa...',
+        taskAddedDesc: 'Room bazasiga qo‘shildi.',
+        musicTitle: 'Musiqa',
+        calendarMonth: 'Noyabr 2026',
+        weekdaysShort: ['DU', 'SE', 'CH', 'PA', 'JU', 'SH', 'YA'],
+        notificationsTitle: 'Bildirishnomalar',
+        nightAutoUz: 'Night: Avto (UZ)',
+        dayAutoUz: 'Day: Avto (UZ)',
+        nightOn: 'Night: ON',
+        nightOff: 'Night: OFF',
+        settingsTitle: 'Sozlamalar',
+        secLang: 'Til',
+        secTheme: 'Mavzu',
+        secAppearance: 'Ko‘rinish',
+        secTime: 'Vaqt va vidjetlar',
+        secConnectors: 'Konnektorlar (ma’lumot manbalari)',
+        langSystem: 'Tizim',
+        themeAuto: 'Avto (UZ)',
+        themeDay: '☀ Kunduzgi',
+        themeNight: '🌙 Tungi',
+        format24: 'Format: 24s',
+        format12: 'Format: 12s',
+        srcWeather: '⛅ Ob-havo',
+        srcTasks: '✅ Vazifalar',
+        srcMusic: '🎵 Musiqa',
+        srcCalendar: '📅 Taqvim',
+        srcNotif: '🔔 Bildirishnoma',
+        srcAuto: 'Avto',
+        tasks: [
+          {
+            id: 1,
+            title: 'AndroidManifest’da DreamService sozlash',
+            desc: 'android.permission.BIND_DREAM_SERVICE qo‘shish, LifecycleOwner bilan ComposeView sozlash va vertikal holatni cheklash.',
+            completed: false,
+            expanded: true
+          },
+          {
+            id: 2,
+            title: 'Google Tasks bilan Room sinxronizatsiyasi',
+            desc: 'Vazifalar holati va mahalliy vaqt belgilarini Room DB’da saqlash.',
+            completed: false,
+            expanded: false
+          }
+        ],
+        notifications: [
+          { app: 'Telegram', icon: '💬', accent: '#0A84FF', time: '2 daq', title: 'Artyom', text: 'One UI uchun DreamService yig‘masi tayyor.' },
+          { app: 'Gmail', icon: '✉️', accent: '#FF453A', time: '18 daq', title: 'Google Tasks API', text: 'Vazifalar sinxronizatsiyasi faol.' }
+        ]
+      },
+      ru: {
+        locale: 'ru-RU',
+        headerTitle: 'Galaxy A56 5G • StandBy v2 (Full)',
+        headerSubtitle: 'Auto/Manual Night Mode • Always-On AMOLED Shift • Widget Customization',
+        customizeBtn: '🎨 Customize',
+        accent: 'Акцент:',
+        radius: 'Скругление:',
+        radiusSharp: 'Строгое',
+        radiusApple: 'Apple',
+        radiusSoft: 'Мягкое',
+        secondsOn: 'Секунды: ON',
+        secondsOff: 'Секунды: OFF',
+        weatherOn: 'Погода: ON',
+        weatherOff: 'Погода: OFF',
+        tab0: '1. Главная',
+        tab1: '2. Музыка • Календарь • Уведомления',
+        tab2: '3. World Map',
+        time: 'Время',
+        charging: 'Зарядка',
+        chargingEta: '~28 мин',
+        weatherCond: 'Переменная облачность',
+        weatherCity: 'Ташкент',
+        weatherHiLo: 'Макс +16° • Мин +6°',
+        tasksTitle: 'Задачи',
+        addTask: '+ Добавить',
+        taskPlaceholder: 'Новая задача в Room...',
+        taskAddedDesc: 'Добавлено в Room DB.',
+        musicTitle: 'Музыка',
+        calendarMonth: 'Ноябрь 2026',
+        weekdaysShort: ['ПН', 'ВТ', 'СР', 'ЧТ', 'ПТ', 'СБ', 'ВС'],
+        notificationsTitle: 'Уведомления',
+        nightAutoUz: 'Night: Auto (UZ)',
+        dayAutoUz: 'Day: Auto (UZ)',
+        nightOn: 'Night: ON',
+        nightOff: 'Night: OFF',
+        settingsTitle: 'Настройки',
+        secLang: 'Язык',
+        secTheme: 'Тема',
+        secAppearance: 'Оформление',
+        secTime: 'Время и виджеты',
+        secConnectors: 'Коннекторы (источники данных)',
+        langSystem: 'Система',
+        themeAuto: 'Auto (UZ)',
+        themeDay: '☀ Light',
+        themeNight: '🌙 Night',
+        format24: 'Формат: 24ч',
+        format12: 'Формат: 12ч',
+        srcWeather: '⛅ Погода',
+        srcTasks: '✅ Задачи',
+        srcMusic: '🎵 Музыка',
+        srcCalendar: '📅 Календарь',
+        srcNotif: '🔔 Уведомления',
+        srcAuto: 'Авто',
+        tasks: [
+          {
+            id: 1,
+            title: 'Настроить DreamService в AndroidManifest',
+            desc: 'Добавить android.permission.BIND_DREAM_SERVICE, настроить ComposeView с LifecycleOwner и запретить портретную ориентацию.',
+            completed: false,
+            expanded: true
+          },
+          {
+            id: 2,
+            title: 'Синхронизация Google Tasks с Room',
+            desc: 'Сохранять локальные метки времени и состояние выполнения задач в Room DB.',
+            completed: false,
+            expanded: false
+          }
+        ],
+        notifications: [
+          { app: 'Telegram', icon: '💬', accent: '#0A84FF', time: '2 мин', title: 'Артём', text: 'Сборка DreamService под One UI готова.' },
+          { app: 'Gmail', icon: '✉️', accent: '#FF453A', time: '18 мин', title: 'Google Tasks API', text: 'Синхронизация задач активна.' }
+        ]
+      },
+      en: {
+        locale: 'en-US',
+        headerTitle: 'Galaxy A56 5G • StandBy v2 (Full)',
+        headerSubtitle: 'Auto/Manual Night Mode • Always-On AMOLED Shift • Widget Customization',
+        customizeBtn: '🎨 Customize',
+        accent: 'Accent:',
+        radius: 'Radius:',
+        radiusSharp: 'Sharp',
+        radiusApple: 'Apple',
+        radiusSoft: 'Soft',
+        secondsOn: 'Seconds: ON',
+        secondsOff: 'Seconds: OFF',
+        weatherOn: 'Weather: ON',
+        weatherOff: 'Weather: OFF',
+        tab0: '1. Home',
+        tab1: '2. Music • Calendar • Notifications',
+        tab2: '3. World Map',
+        time: 'Time',
+        charging: 'Charging',
+        chargingEta: '~28 min',
+        weatherCond: 'Partly Cloudy',
+        weatherCity: 'Tashkent',
+        weatherHiLo: 'High +16° • Low +6°',
+        tasksTitle: 'Tasks',
+        addTask: '+ Add',
+        taskPlaceholder: 'New task in Room...',
+        taskAddedDesc: 'Added to Room DB.',
+        musicTitle: 'Music',
+        calendarMonth: 'November 2026',
+        weekdaysShort: ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'],
+        notificationsTitle: 'Notifications',
+        nightAutoUz: 'Night: Auto (UZ)',
+        dayAutoUz: 'Day: Auto (UZ)',
+        nightOn: 'Night: ON',
+        nightOff: 'Night: OFF',
+        settingsTitle: 'Settings',
+        secLang: 'Language',
+        secTheme: 'Theme',
+        secAppearance: 'Appearance',
+        secTime: 'Time & Widgets',
+        secConnectors: 'Connectors (data sources)',
+        langSystem: 'System',
+        themeAuto: 'Auto (UZ)',
+        themeDay: '☀ Light',
+        themeNight: '🌙 Night',
+        format24: 'Format: 24h',
+        format12: 'Format: 12h',
+        srcWeather: '⛅ Weather',
+        srcTasks: '✅ Tasks',
+        srcMusic: '🎵 Music',
+        srcCalendar: '📅 Calendar',
+        srcNotif: '🔔 Notifications',
+        srcAuto: 'Auto',
+        tasks: [
+          {
+            id: 1,
+            title: 'Configure DreamService in AndroidManifest',
+            desc: 'Add android.permission.BIND_DREAM_SERVICE, set up ComposeView with LifecycleOwner, and lock landscape orientation.',
+            completed: false,
+            expanded: true
+          },
+          {
+            id: 2,
+            title: 'Sync Google Tasks with Room',
+            desc: 'Persist local timestamps and task completion state inside Room DB.',
+            completed: false,
+            expanded: false
+          }
+        ],
+        notifications: [
+          { app: 'Telegram', icon: '💬', accent: '#0A84FF', time: '2m', title: 'Artem', text: 'DreamService build for One UI is ready.' },
+          { app: 'Gmail', icon: '✉️', accent: '#FF453A', time: '18m', title: 'Google Tasks API', text: 'Task synchronization is active.' }
+        ]
+      }
+    };
+
+    function detectSystemLanguage() {
+      const candidates = Array.isArray(navigator.languages) && navigator.languages.length
+        ? navigator.languages
+        : [navigator.language || 'ru'];
+
+      for (const raw of candidates) {
+        const code = String(raw || '').toLowerCase();
+        if (code.startsWith('uz')) return 'uz';
+        if (code.startsWith('ru')) return 'ru';
+        if (code.startsWith('en')) return 'en';
+      }
+      return 'ru';
+    }
+
+    let currentLang = detectSystemLanguage();
+    let t = I18N[currentLang] || I18N.ru;
+
+    const TZ = 'Asia/Tashkent';
+    let use12h = false;
+    const TZ_TIME_FMT = new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hour: 'numeric', minute: 'numeric', second: 'numeric', hourCycle: 'h23' });
+
+    let lastH = '', lastM = '', lastS = '';
+
+    function animateDigit(el, newVal, cls = 'digit-animate') {
+      if (!el || el.textContent === newVal) return;
+      el.textContent = newVal;
+      el.classList.remove('digit-animate', 'second-animate');
+      void el.offsetWidth;
+      el.classList.add(cls);
+    }
+
+    function formatLocalizedDate(now) {
+      const f = (opts) => new Intl.DateTimeFormat(t.locale, { timeZone: TZ, ...opts }).format(now);
+      const cap = (s) => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+      return {
+        weekday: cap(f({ weekday: 'long' })),
+        day: f({ day: 'numeric' }),
+        month: cap(f({ month: 'long' })),
+        year: f({ year: 'numeric' })
+      };
+    }
+
+    function updateClock() {
+      const now = new Date();
+      const tp = {};
+      TZ_TIME_FMT.formatToParts(now).forEach(part => { tp[part.type] = part.value; });
+      const hour24 = parseInt(tp.hour, 10);
+      const hourShown = use12h ? (hour24 % 12 || 12) : hour24;
+      const h = String(hourShown).padStart(2, '0');
+      const m = String(tp.minute).padStart(2, '0');
+      const s = String(tp.second).padStart(2, '0');
+      document.getElementById('lblTime').textContent = use12h ? `${t.time} • ${hour24 < 12 ? 'AM' : 'PM'}` : t.time;
+
+      if (h !== lastH) { animateDigit(document.getElementById('clockHours'), h); lastH = h; }
+      if (m !== lastM) { animateDigit(document.getElementById('clockMinutes'), m); lastM = m; }
+      if (s !== lastS) { animateDigit(document.getElementById('clockSeconds'), s, 'second-animate'); lastS = s; }
+
+      const d = formatLocalizedDate(now);
+      document.getElementById('dateWeekday').textContent = d.weekday;
+      document.getElementById('dateDay').textContent = d.day;
+      document.getElementById('dateMonth').textContent = d.month;
+      document.getElementById('dateYear').textContent = d.year;
+    }
+    setInterval(updateClock, 250);
+
+    function openSettingsModal() {
+      document.getElementById('settingsModal').classList.remove('hidden');
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('settingsModal').classList.add('hidden');
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeSettingsModal();
+    });
+
+    function setAccent(color) {
+      document.documentElement.style.setProperty('--clock-sec-text', color);
+      document.documentElement.style.setProperty('--accent-blue', color);
+      const cleanHex = color.replace('#', '');
+      if (cleanHex.length === 6) {
+        const r = parseInt(cleanHex.slice(0, 2), 16);
+        const g = parseInt(cleanHex.slice(2, 4), 16);
+        const b = parseInt(cleanHex.slice(4, 6), 16);
+        document.documentElement.style.setProperty('--glow-accent', `rgba(${r}, ${g}, ${b}, 0.28)`);
+      }
+    }
+
+    function setRadius(radius) {
+      document.documentElement.style.setProperty('--card-radius', radius);
+    }
+
+    let showSeconds = true;
+    function toggleSecondsDisplay() {
+      showSeconds = !showSeconds;
+      document.body.classList.toggle('hide-seconds', !showSeconds);
+      const sw = document.getElementById('secondsToggleSwitch');
+      if (sw) { sw.classList.toggle('on', showSeconds); sw.classList.toggle('off', !showSeconds); }
+      document.getElementById('secondsToggleBtn') && (document.getElementById('secondsToggleBtn').textContent = showSeconds ? t.secondsOn : t.secondsOff);
+    }
+
+    let showWeather = true;
+    function toggleWeatherWidget() {
+      showWeather = !showWeather;
+      const weatherCard = document.getElementById('weatherWidgetCard');
+      if (weatherCard) weatherCard.classList.toggle('hidden', !showWeather);
+      const sw = document.getElementById('weatherToggleSwitch');
+      if (sw) { sw.classList.toggle('on', showWeather); sw.classList.toggle('off', !showWeather); }
+      document.getElementById('weatherToggleBtn') && (document.getElementById('weatherToggleBtn').textContent = showWeather ? t.weatherOn : t.weatherOff);
+    }
+
+    let nightOverride = null;
+
+    function getTashkentHour() {
+      const nowUtc = new Date();
+      const tashkentMs = nowUtc.getTime() + (nowUtc.getTimezoneOffset() * 60000) + (5 * 3600000);
+      return new Date(tashkentMs).getHours();
+    }
+
+    function isTashkentEveningOrNight() {
+      const hour = getTashkentHour();
+      return hour >= 21 || hour < 7;
+    }
+
+    function applyNightModeState() {
+      const isNight = nightOverride !== null ? nightOverride : isTashkentEveningOrNight();
+      document.body.classList.toggle('night-mode', isNight);
+      const activeTheme = nightOverride === null ? 'auto' : (nightOverride ? 'night' : 'day');
+      ['auto', 'day', 'night'].forEach(m => {
+        const b = document.getElementById('themeBtn-' + m);
+        if (b) {
+          b.className = activeTheme === m
+            ? 'px-2.5 py-1 rounded-lg bg-white text-black font-semibold cursor-pointer'
+            : 'px-2.5 py-1 rounded-lg bg-zinc-800 text-zinc-300 hover:bg-zinc-700 cursor-pointer';
+        }
+      });
+    }
+
+    function setThemeMode(mode) {
+      if (mode === 'auto') nightOverride = null;
+      else if (mode === 'night') nightOverride = true;
+      else nightOverride = false;
+      applyNightModeState();
+      renderWorldDotMap();
+    }
+
+    setInterval(applyNightModeState, 30000);
+
+    const shiftOffsets = [[0, 0], [3, 2], [-3, 2], [-3, -2], [3, -2], [0, 3]];
+    let shiftIdx = 0;
+
+    function applyPixelShift() {
+      const canvas = document.getElementById('amoledCanvas');
+      const [dx, dy] = shiftOffsets[shiftIdx % shiftOffsets.length];
+      if (canvas) canvas.style.transform = `translate(${dx}px, ${dy}px)`;
+    }
+
+    // ===== Settings & Connectors =====
+    const SOURCES = {
+      weather:  { label: '⛅ Погода',   options: [['sw', 'Samsung Weather'], ['gw', 'Google Weather'], ['om', 'Open-Meteo']] },
+      tasks:    { label: '✅ Задачи',   options: [['gtasks', 'Google Tasks'], ['keep', 'Google Keep'], ['snotes', 'Samsung Notes'], ['notion', 'Notion']] },
+      calendar: { label: '📅 Календарь', options: [['samsung', 'Samsung Calendar'], ['google', 'Google Calendar']] }
+    };
+    const sourceState = { weather: 'om', tasks: 'gtasks', calendar: 'samsung' };
+    const CAL_EVENTS = { samsung: [3, 8, 12, 18, 22, 27, 28, 30], google: [5, 8, 15, 22, 28] };
+    const WEATHER_TEMP = { sw: '+14°', gw: '+13°', om: '+14°' };
+
+    function srcName(widget) {
+      const opt = SOURCES[widget].options.find(o => o[0] === sourceState[widget]);
+      return (widget === 'music' && opt[0] === 'auto') ? t.srcAuto : opt[1];
+    }
+
+    function setSource(widget, value) {
+      sourceState[widget] = value;
+      if (widget === 'tasks') setTaskSource(value);
+      if (widget === 'calendar') renderMiniCalendar();
+      if (widget === 'weather') document.getElementById('weatherTemp').textContent = WEATHER_TEMP[value];
+      if (widget === 'music') { currentTrackIdx = 0; updateTrackUI(); }
+      updateSourceUI();
+    }
+
+    function cycleSource(widget) {
+      const opts = SOURCES[widget].options;
+      const i = opts.findIndex(o => o[0] === sourceState[widget]);
+      setSource(widget, opts[(i + 1) % opts.length][0]);
+    }
+
+    function updateSourceUI() {
+      Object.keys(SOURCES).forEach(w => {
+        const pill = document.getElementById('pill-' + w);
+        if (pill) pill.textContent = srcName(w) + ' ⇄';
+      });
+      renderConnectors();
+    }
+
+    function renderConnectors() {
+      const box = document.getElementById('connectorRows');
+      if (!box) return;
+      const labels = { weather: t.srcWeather, tasks: t.srcTasks, music: t.srcMusic, calendar: t.srcCalendar };
+      const rows = Object.entries(SOURCES).map(([w, cfg]) => `
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="w-24 text-zinc-400 font-medium shrink-0">${labels[w] || cfg.label}</span>
+          ${cfg.options.map(([v, n]) => {
+            const name = (w === 'music' && v === 'auto') ? t.srcAuto : n;
+            return `<button onclick="setSource('${w}', '${v}')" class="px-2.5 py-1 rounded-lg cursor-pointer ${sourceState[w] === v ? 'bg-white text-black font-semibold' : 'bg-zinc-800 text-zinc-300 hover:bg-zinc-700'}">${name}</button>`;
+          }).join('')}
+        </div>`).join('');
+      box.innerHTML = rows + `
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="w-24 text-zinc-400 font-medium shrink-0">${t.srcMusic}</span>
+          <span class="px-2.5 py-1 rounded-lg bg-zinc-800 text-zinc-300">${t.srcAuto} • MediaSession</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="w-24 text-zinc-400 font-medium shrink-0">${t.srcNotif}</span>
+          <span class="px-2.5 py-1 rounded-lg bg-zinc-800 text-zinc-300">System Notification Listener</span>
+        </div>`;
+    }
+
+    function toggleTimeFormat() {
+      use12h = !use12h;
+      lastH = ''; lastM = '';
+      const sw = document.getElementById('timeFormatSwitch');
+      if (sw) { sw.classList.toggle('on', use12h); sw.classList.toggle('off', !use12h); }
+      const lbl = document.getElementById('timeFormatLabel');
+      if (lbl) lbl.textContent = use12h ? (t.format12 || 'Формат 12ч') : (t.format24 || 'Формат 24ч');
+      document.getElementById('timeFormatBtn') && (document.getElementById('timeFormatBtn').textContent = use12h ? t.format12 : t.format24);
+      updateClock();
+    }
+
+    let tasks = t.tasks.map(item => ({ ...item }));
+    let currentTaskSrc = 'gtasks';
+    const taskStore = {
+      gtasks: tasks,
+      keep: [
+        { id: 101, title: 'Купить зарядку 65W', desc: 'Заметка из Google Keep: проверить совместимость с Galaxy A56.', completed: false, expanded: false },
+        { id: 102, title: 'Идеи для StandBy', desc: 'Погода, музыка, календарь, уведомления.', completed: false, expanded: false }
+      ],
+      snotes: [
+        { id: 201, title: 'Конспект: Room + DataStore', desc: 'Samsung Notes: DAO, Flow, миграции.', completed: false, expanded: false },
+        { id: 202, title: 'Список покупок', desc: 'Кабель USB-C, подставка для телефона.', completed: false, expanded: false }
+      ],
+      notion: [
+        { id: 301, title: 'StandBy: релиз v1', desc: 'Notion, база задач, статус In progress.', completed: false, expanded: false },
+        { id: 302, title: 'Тест на Galaxy A56', desc: 'Проверить заставку при зарядке, ночной режим, сдвиг пикселей.', completed: false, expanded: false }
+      ]
+    };
+
+    function setTaskSource(src) {
+      taskStore[currentTaskSrc] = tasks;
+      currentTaskSrc = src;
+      tasks = taskStore[src];
+      renderTasks();
+    }
+
+    function renderTasks() {
+      const container = document.getElementById('tasksList');
+      document.getElementById('taskCounter').textContent = tasks.filter(item => !item.completed).length;
+      container.innerHTML = tasks.map(task => `
+        <div class="p-2.5 rounded-2xl transition-all cursor-pointer border"
+             style="background: var(--card-bg-elevated); border-color: ${task.expanded ? 'var(--accent-blue)' : 'transparent'}; opacity: ${task.completed ? '0.55' : '1'};"
+             onclick="toggleExpandTask(${task.id})">
+          <div class="flex items-start gap-2.5">
+            <button onclick="event.stopPropagation(); toggleCompleteTask(${task.id})"
+              class="mt-0.5 w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 transition cursor-pointer"
+              style="border-color: ${task.completed ? 'var(--accent-green)' : 'var(--text-tertiary)'}; background: ${task.completed ? 'var(--accent-green)' : 'transparent'};">
+              ${task.completed ? '<svg class="w-2.5 h-2.5 text-black" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
+            </button>
+            <div class="min-w-0 flex-1">
+              <div class="text-xs font-semibold leading-snug ${task.completed ? 'line-through' : ''}">${task.title}</div>
+              ${task.expanded
+                ? `<p class="text-[11px] mt-1.5 leading-relaxed" style="color: var(--text-secondary);">${task.desc}</p>`
+                : `<div class="text-[10px] truncate mt-0.5" style="color: var(--text-tertiary);">${task.desc}</div>`}
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleCompleteTask(id) {
+      tasks = tasks.map(item => item.id === id ? { ...item, completed: !item.completed } : item);
+      renderTasks();
+    }
+
+    function toggleExpandTask(id) {
+      tasks = tasks.map(item => item.id === id ? { ...item, expanded: !item.expanded } : item);
+      renderTasks();
+    }
+
+    function toggleQuickAdd() {
+      const box = document.getElementById('quickAddBox');
+      box.classList.toggle('hidden');
+      if (!box.classList.contains('hidden')) document.getElementById('quickTaskInput').focus();
+    }
+
+    function addNewTask() {
+      const input = document.getElementById('quickTaskInput');
+      const val = input.value.trim();
+      if (!val) return;
+      tasks.unshift({ id: Date.now(), title: val, desc: t.taskAddedDesc, completed: false, expanded: true });
+      input.value = '';
+      document.getElementById('quickAddBox').classList.add('hidden');
+      renderTasks();
+    }
+
+    function renderCalendarHeader() {
+      document.getElementById('calMonthTitle').textContent = t.calendarMonth;
+      const row = document.getElementById('calWeekdaysRow');
+      if (!row) return;
+      row.innerHTML = t.weekdaysShort.map((wd, idx) =>
+        `<div style="${idx >= 5 ? 'color: var(--accent-red);' : ''}">${wd}</div>`
+      ).join('');
+    }
+
+    function renderMiniCalendar() {
+      renderCalendarHeader();
+      const grid = document.getElementById('miniCalendarGrid');
+      const emptyStart = 6, daysInMonth = 30, today = 28, eventDays = CAL_EVENTS[sourceState.calendar];
+      let html = '';
+      for (let i = 0; i < emptyStart; i++) html += `<div></div>`;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const isToday = d === today;
+        const hasEvent = eventDays.includes(d);
+        html += `
+          <div class="flex flex-col items-center justify-center py-1">
+            <span class="w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center rounded-full font-medium ${isToday ? 'font-bold' : ''}"
+                  style="${isToday ? 'background: var(--accent-red); color: #fff;' : ''}">${d}</span>
+            <span class="w-1 h-1 rounded-full mt-0.5" style="background: ${hasEvent ? (isToday ? '#fff' : 'var(--accent-red)') : 'transparent'};"></span>
+          </div>`;
+      }
+      grid.innerHTML = html;
+    }
+
+    function renderNotifications() {
+      const container = document.getElementById('notificationsList');
+      container.innerHTML = t.notifications.map(n => `
+        <div class="p-2.5 rounded-2xl border" style="background: var(--card-bg-elevated); border-color: var(--card-border);">
+          <div class="flex items-center justify-between gap-1 text-[10px]">
+            <div class="flex items-center gap-1.5 font-semibold min-w-0" style="color: ${n.accent};">
+              <span class="night-tint">${n.icon}</span><span class="truncate">${n.app}</span>
+            </div>
+            <span class="text-[9px] tabular-nums shrink-0" style="color: var(--text-tertiary);">${n.time}</span>
+          </div>
+          <div class="text-[11px] font-semibold mt-1 truncate">${n.title}</div>
+          <div class="text-[10px] leading-snug mt-0.5" style="color: var(--text-secondary);">${n.text}</div>
+        </div>
+      `).join('');
+    }
+
+    function applySystemLanguageUI() {
+      document.documentElement.lang = currentLang;
+      document.getElementById('headerTitle').textContent = t.headerTitle;
+      document.getElementById('headerSubtitle').textContent = t.headerSubtitle;
+
+      document.getElementById('settingsModalTitle').textContent = t.settingsTitle;
+      document.getElementById('secLangTitle').textContent = t.secLang;
+      document.getElementById('secThemeTitle').textContent = t.secTheme;
+      document.getElementById('secAppearanceTitle').textContent = t.secAppearance;
+      document.getElementById('secTimeTitle').textContent = t.secTime;
+      document.getElementById('secConnectorsTitle').textContent = t.secConnectors;
+      document.getElementById('langSystemBadge').textContent = `${t.langSystem} (${currentLang.toUpperCase()})`;
+      document.getElementById('themeBtn-auto').textContent = t.themeAuto;
+      document.getElementById('themeBtn-day').textContent = t.themeDay;
+      document.getElementById('themeBtn-night').textContent = t.themeNight;
+
+      document.getElementById('lblAccent').textContent = t.accent;
+      const el2 = (id) => document.getElementById(id);
+      if (el2('lblRadius')) el2('lblRadius').textContent = t.radius;
+      if (el2('btnRadiusSharp')) el2('btnRadiusSharp').textContent = t.radiusSharp;
+      if (el2('btnRadiusApple')) el2('btnRadiusApple').textContent = t.radiusApple;
+      if (el2('btnRadiusSoft')) el2('btnRadiusSoft').textContent = t.radiusSoft;
+      const el = (id) => document.getElementById(id);
+      if (el('secondsToggleBtn')) el('secondsToggleBtn').textContent = showSeconds ? t.secondsOn : t.secondsOff;
+      if (el('timeFormatBtn')) el('timeFormatBtn').textContent = use12h ? t.format12 : t.format24;
+      if (el('weatherToggleBtn')) el('weatherToggleBtn').textContent = showWeather ? t.weatherOn : t.weatherOff;
+      if (el('secondsLabel')) el('secondsLabel').textContent = t.secondsOn ? t.secondsOn.replace(': ON','').replace(': OFF','') : 'Секунды';
+      if (el('timeFormatLabel')) el('timeFormatLabel').textContent = use12h ? (t.format12 || 'Формат 12ч') : (t.format24 || 'Формат 24ч');
+      if (el('weatherSwitchLabel')) el('weatherSwitchLabel').textContent = t.weatherOn ? t.weatherOn.replace(': ON','').replace(': OFF','') : 'Погода';
+
+      document.getElementById('tab-0').textContent = t.tab0;
+      document.getElementById('tab-1').textContent = t.tab1;
+      document.getElementById('tab-2').textContent = t.tab2;
+
+      document.getElementById('lblTime').textContent = t.time;
+      document.getElementById('lblCharging').textContent = t.charging;
+      document.getElementById('lblChargingEta').textContent = t.chargingEta;
+      document.getElementById('weatherCondition').textContent = t.weatherCond;
+      document.getElementById('weatherCity').textContent = t.weatherCity;
+      document.getElementById('weatherHiLo').textContent = t.weatherHiLo;
+
+      document.getElementById('lblTasksTitle').textContent = t.tasksTitle;
+      document.getElementById('btnAddTask').textContent = t.addTask;
+      document.getElementById('quickTaskInput').placeholder = t.taskPlaceholder;
+
+      document.getElementById('lblMusicTitle').textContent = t.musicTitle;
+      document.getElementById('musicAutoBadge').textContent = `${t.srcAuto} • MediaSession`;
+      document.getElementById('lblNotificationsTitle').textContent = t.notificationsTitle;
+
+      tasks = tasks.map((item, idx) => (currentTaskSrc === 'gtasks' && t.tasks[idx])
+        ? { ...item, title: t.tasks[idx].title, desc: t.tasks[idx].desc }
+        : item
+      );
+
+      renderTasks();
+      renderMiniCalendar();
+      renderNotifications();
+      applyNightModeState();
+      updateSourceUI();
+      updateClock();
+    }
+
+    window.addEventListener('languagechange', () => {
+      currentLang = detectSystemLanguage();
+      t = I18N[currentLang] || I18N.ru;
+      applySystemLanguageUI();
+    });
+
+    applySystemLanguageUI();
+
+    // In the real app the logo comes from the MediaController package icon
+    const PLAYERS = {
+      youtube:  { name: 'YouTube',      color: '#FF0000', glyph: '▶' },
+      yandex:   { name: 'Yandex Music', color: '#FFCC00', glyph: '♪', fg: '#000000' },
+      telegram: { name: 'Telegram',     color: '#2AABEE', glyph: '✈' }
+    };
+    const tracks = [
+      { player: 'youtube',  title: 'Midnight City (Ambient Mix)', artist: "M83 • Hurry Up, We're Dreaming", time: '1:42', total: '4:03', progress: '42%', gradient: 'linear-gradient(135deg, #FF453A 0%, #5E5CE6 100%)', emoji: '🌃' },
+      { player: 'yandex',   title: 'Starboy (Instrumental)', artist: 'The Weeknd • Starboy', time: '2:15', total: '3:50', progress: '60%', gradient: 'linear-gradient(135deg, #FF9F0A 0%, #FF375F 100%)', emoji: '⚡' },
+      { player: 'telegram', title: 'Голосовое сообщение', artist: 'Артём • Telegram', time: '0:18', total: '0:48', progress: '37%', gradient: 'linear-gradient(135deg, #2AABEE 0%, #229ED9 100%)', emoji: '🎙️' },
+      { player: 'youtube',  title: 'Lo-fi Beats • Live', artist: 'Chillhop Music', time: '12:04', total: 'LIVE', progress: '100%', gradient: 'linear-gradient(135deg, #30D158 0%, #0A84FF 100%)', emoji: '📺' }
+    ];
+    let currentTrackIdx = 0, isPlaying = true;
+
+    function visibleTracks() {
+      return tracks;
+    }
+
+    function updateTrackUI() {
+      const list = visibleTracks();
+      const trackItem = list[currentTrackIdx % list.length];
+      const p = PLAYERS[trackItem.player];
+      document.getElementById('trackTitle').textContent = trackItem.title;
+      document.getElementById('trackArtist').textContent = trackItem.artist;
+      document.getElementById('trackCurrentTime').textContent = trackItem.time;
+      document.getElementById('trackTotalTime').textContent = trackItem.total;
+      document.getElementById('trackProgress').style.width = trackItem.progress;
+      const cover = document.getElementById('albumCover');
+      cover.style.background = trackItem.gradient;
+      cover.textContent = trackItem.emoji;
+      const badge = document.getElementById('playerBadge');
+      badge.style.background = 'var(--card-bg-elevated)';
+      badge.innerHTML = `<span class="w-4 h-4 rounded-md flex items-center justify-center text-[9px] night-tint" style="background:${p.color}; color:${p.fg || '#fff'};">${p.glyph}</span><span>${p.name}</span>`;
+    }
+
+    function togglePlayPause() {
+      isPlaying = !isPlaying;
+      document.getElementById('pauseIcon').classList.toggle('hidden', !isPlaying);
+      document.getElementById('playIcon').classList.toggle('hidden', isPlaying);
+    }
+
+    function nextTrack() { currentTrackIdx = (currentTrackIdx + 1) % visibleTracks().length; updateTrackUI(); }
+    function prevTrack() { const n = visibleTracks().length; currentTrackIdx = (currentTrackIdx - 1 + n) % n; updateTrackUI(); }
+
+    const TOTAL_PAGES = 3;
+    let currentPage = 0;
+
+    function goToPage(index) {
+      const pagerTrackEl = document.getElementById('pagerTrack');
+      currentPage = Math.max(0, Math.min(TOTAL_PAGES - 1, index));
+      if (pagerTrackEl) pagerTrackEl.style.transform = `translateX(-${currentPage * (100 / TOTAL_PAGES)}%)`;
+      for (let i = 0; i < TOTAL_PAGES; i++) {
+        const tab = document.getElementById(`tab-${i}`);
+        if (tab) {
+          tab.className = i === currentPage
+            ? 'px-2.5 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-medium bg-white text-black transition cursor-pointer'
+            : 'px-2.5 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-medium bg-zinc-800/80 text-zinc-300 hover:bg-zinc-700 transition cursor-pointer';
+        }
+      }
+    }
+
+    const pagerViewport = document.getElementById('pagerViewport');
+    let startX = 0, isDragging = false;
+    if (pagerViewport) {
+      pagerViewport.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button') || e.target.closest('input')) return;
+        startX = e.clientX;
+        isDragging = true;
+      });
+    }
+    window.addEventListener('pointerup', (e) => {
+      if (!isDragging) return;
+      isDragging = false;
+      const diff = e.clientX - startX;
+      if (Math.abs(diff) > 45) {
+        if (diff < 0 && currentPage < TOTAL_PAGES - 1) goToPage(currentPage + 1);
+        else if (diff > 0 && currentPage > 0) goToPage(currentPage - 1);
+      }
+    });
+
+    const CONTINENT_POLYGONS = [
+      [[-168, 65], [-163, 69], [-152, 71], [-136, 69], [-125, 70], [-110, 69], [-95, 68], [-82, 66], [-78, 61], [-65, 59], [-56, 52], [-64, 46], [-68, 44], [-71, 41], [-76, 35], [-81, 30], [-82, 25], [-90, 29], [-97, 26], [-97, 21], [-91, 18], [-87, 21], [-88, 16], [-83, 10], [-78, 8], [-85, 11], [-93, 15], [-105, 20], [-110, 24], [-115, 32], [-124, 40], [-125, 48], [-135, 57], [-148, 60], [-162, 55], [-168, 60]],
+      [[-52, 60], [-42, 60], [-25, 70], [-19, 77], [-25, 82], [-45, 83], [-62, 78], [-68, 75], [-55, 68]],
+      [[-78, 8], [-73, 11], [-62, 10], [-50, 1], [-35, -6], [-39, -15], [-48, -25], [-53, -33], [-65, -43], [-68, -54], [-74, -52], [-73, -41], [-71, -30], [-70, -18], [-81, -5], [-79, 2]],
+      [[-10, 52], [-6, 55], [-5, 58], [-2, 58], [1.5, 52.5], [1, 51], [-5, 50], [-9, 51.5]],
+      [[-9, 38], [-9, 43], [-2, 43], [-4, 48], [2, 51], [8, 54], [10, 57], [5, 60], [11, 64], [18, 69], [28, 71], [42, 68], [58, 70], [72, 72], [95, 75], [125, 73], [155, 71], [172, 66], [162, 59], [142, 53], [135, 43], [129, 40], [122, 40], [121, 31], [114, 22], [108, 16], [104, 2], [98, 15], [88, 22], [78, 8], [72, 20], [60, 25], [50, 29], [44, 13], [35, 29], [36, 36], [28, 37], [26, 41], [23, 38], [19, 40], [16, 38], [12, 42], [14, 45], [5, 43], [0, 42], [-5, 36]],
+      [[-17, 15], [-16, 28], [-6, 36], [10, 37], [12, 33], [25, 32], [33, 30], [42, 12], [51, 12], [41, -2], [40, -12], [35, -24], [28, -33], [18, -34], [15, -22], [12, -6], [9, 4], [2, 6], [-8, 5]],
+      [[44, -25], [47, -25], [50, -16], [48, -12], [44, -17]],
+      [[130, 31], [136, 34], [140, 36], [142, 42], [145, 44], [140, 40], [135, 36], [131, 33]],
+      [[114, -22], [122, -18], [131, -12], [136, -15], [142, -11], [146, -18], [153, -27], [150, -37], [140, -38], [132, -32], [115, -34]],
+      [[167, -46], [173, -41], [178, -37], [175, -41], [169, -46]]
+    ];
+
+    // Италия, Скандинавия, Аравия, Индия, Индокитай, острова (Исландия, Мадагаскар, Шри-Ланка, Индонезия, Филиппины, Куба)
+    const DETAIL_POLYGONS = [
+      [[6, 60], [11, 64], [18, 69], [28, 71], [26, 65], [18, 59], [11, 58]],
+      [[8, 45], [13, 45.5], [18.2, 40.2], [15.6, 38.1], [13.2, 37.5], [12.3, 41.8], [9.2, 44.3]],
+      [[35, 30], [45, 24], [56, 24], [59.5, 22.5], [53, 16.5], [43.5, 12.8], [39, 21]],
+      [[72.5, 21], [77.5, 8.2], [80.3, 10.3], [87.5, 22], [82, 25]],
+      [[98, 16.5], [104, 1.3], [108.5, 11], [107, 16.5]],
+      [[95.5, 5.5], [105.5, -5.5], [103.5, -5.8], [95.2, 4.8]],
+      [[-24, 64], [-14, 66], [-13, 64.5], [-22, 63.5]],
+      [[79.5, 9.5], [81.8, 7.5], [80.4, 6], [79.6, 8]],
+      [[109, 1], [117, 6], [118, -3], [110, -3]],
+      [[106, -6], [114, -8], [114, -9], [106, -7.5]],
+      [[120, 18], [123, 14], [126, 7], [122, 6], [120, 12]],
+      [[-85, 22], [-75, 20], [-74, 21], [-83, 23]]
+    ];
+
+    const ALL_LAND_POLYGONS = [...CONTINENT_POLYGONS, ...DETAIL_POLYGONS];
+
+    function projectLatLon(lat, lon) {
+      return { x: ((lon + 180) / 360) * 760 + 20, y: ((78 - lat) / 138) * 316 + 22 };
+    }
+
+    function pointInPolygon(lon, lat, polygon) {
+      let inside = false;
+      for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+        const xi = polygon[i][0], yi = polygon[i][1], xj = polygon[j][0], yj = polygon[j][1];
+        const intersect = ((yi > lat) !== (yj > lat)) && (lon < (xj - xi) * (lat - yi) / ((yj - yi) || 1e-9) + xi);
+        if (intersect) inside = !inside;
+      }
+      return inside;
+    }
+
+    function isAnyLand(lat, lon) {
+      return ALL_LAND_POLYGONS.some(poly => pointInPolygon(lon, lat, poly));
+    }
+
+    function getSolarParams(now) {
+      const startOfYear = new Date(Date.UTC(now.getUTCFullYear(), 0, 0));
+      const dayOfYear = Math.floor((now - startOfYear) / 86400000);
+      const declRad = (-23.44 * Math.cos((2 * Math.PI / 365) * (dayOfYear + 10))) * (Math.PI / 180);
+      const utcHours = now.getUTCHours() + now.getUTCMinutes() / 60;
+      const sunLonRad = ((12 - utcHours) * 15) * (Math.PI / 180);
+      return { declRad, sunLonRad };
+    }
+
+    const WORLD_CITIES = [
+      { name: 'Tashkent',   lat: 41.2995, lon: 69.2401, tz: 'Asia/Tashkent', home: true },
+      { name: 'Samarkand',  lat: 39.6542, lon: 66.9597, tz: 'Asia/Tashkent' },
+      { name: 'Almaty',     lat: 43.2220, lon: 76.8512, tz: 'Asia/Almaty' },
+      { name: 'Dubai',      lat: 25.2048, lon: 55.2708, tz: 'Asia/Dubai' },
+      { name: 'Istanbul',   lat: 41.0082, lon: 28.9784, tz: 'Europe/Istanbul' },
+      { name: 'Moscow',     lat: 55.7558, lon: 37.6173, tz: 'Europe/Moscow' },
+      { name: 'London',     lat: 51.5074, lon: -0.1278, tz: 'Europe/London' },
+      { name: 'Paris',      lat: 48.8566, lon: 2.3522,  tz: 'Europe/Paris' },
+      { name: 'Cairo',      lat: 30.0444, lon: 31.2357, tz: 'Africa/Cairo' },
+      { name: 'New Delhi',  lat: 28.6139, lon: 77.2090, tz: 'Asia/Kolkata' },
+      { name: 'Beijing',    lat: 39.9042, lon: 116.4074, tz: 'Asia/Shanghai' },
+      { name: 'Tokyo',      lat: 35.6762, lon: 139.6503, tz: 'Asia/Tokyo' },
+      { name: 'Seoul',      lat: 37.5665, lon: 126.9780, tz: 'Asia/Seoul' },
+      { name: 'Singapore',  lat: 1.3521,  lon: 103.8198, tz: 'Asia/Singapore' },
+      { name: 'New York',   lat: 40.7128, lon: -74.0060, tz: 'America/New_York' },
+      { name: 'Los Angeles',lat: 34.0522, lon: -118.2437, tz: 'America/Los_Angeles' },
+      { name: 'Sao Paulo',  lat: -23.5505, lon: -46.6333, tz: 'America/Sao_Paulo' },
+      { name: 'Sydney',     lat: -33.8688, lon: 151.2093, tz: 'Australia/Sydney' }
+    ];
+
+    let atlasData = null;
+    let selectedMapPin = null;
+
+    function projectPoint(lat, lon) {
+      if (atlasData) {
+        const p = atlasData.proj([lon, lat]);
+        if (p) return { x: p[0], y: p[1] };
+      }
+      return projectLatLon(lat, lon);
+    }
+
+    function setMapLabel(title, extra) {
+      const l = document.getElementById('mapCityLabel');
+      const e = document.getElementById('mapInfoExtra');
+      if (l) l.textContent = title;
+      if (e) e.textContent = extra;
+    }
+
+    function selectMapCity(name, tz) {
+      selectedMapPin = { name, tz };
+      const timeStr = new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date());
+      setMapLabel(name, timeStr);
+    }
+
+    function selectMapCountry(name) {
+      selectedMapPin = null;
+      setMapLabel(name || t.weatherCity, name ? '' : '41.3°N 69.2°E');
+    }
+
+    async function initWorldAtlas() {
+      if (typeof d3 === 'undefined' || typeof topojson === 'undefined') return;
+      try {
+        const res = await fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json');
+        if (!res.ok) return;
+        const world = await res.json();
+        const countries = topojson.feature(world, world.objects.countries);
+        countries.features = countries.features.filter(f => f.id !== '010');
+        const borders = topojson.mesh(world, world.objects.countries, (a, b) => a !== b);
+        const proj = d3.geoNaturalEarth1().fitExtent([[18, 16], [782, 344]], countries);
+        const pathGen = d3.geoPath(proj);
+
+        // Быстрая выборка точек суши через offscreen canvas (реальные пропорции Natural Earth)
+        const c = document.createElement('canvas');
+        c.width = 800; c.height = 360;
+        const ctx = c.getContext('2d');
+        d3.geoPath(proj, ctx)(countries);
+        ctx.fillStyle = '#fff';
+        ctx.fill();
+        const img = ctx.getImageData(0, 0, 800, 360).data;
+
+        const dots = [];
+        for (let y = 16; y <= 344; y += 5) {
+          for (let x = 18; x <= 782; x += 5) {
+            if (img[(y * 800 + x) * 4 + 3] > 80) {
+              const ll = proj.invert([x, y]);
+              if (ll) dots.push({ x, y, lon: ll[0], lat: ll[1] });
+            }
+          }
+        }
+
+        const bordersPath = pathGen(borders) || '';
+        const countryPaths = countries.features.map(f => ({
+          name: (f.properties && f.properties.name) || '',
+          d: pathGen(f) || ''
+        })).filter(c => c.d);
+
+        atlasData = { proj, dots, bordersPath, countryPaths };
+        renderWorldDotMap();
+      } catch (e) { /* Офлайн-фолбэк на встроенные полигоны */ }
+    }
+
+    function renderWorldDotMap() {
+      const svg = document.getElementById('worldDotMapSvg');
+      if (!svg) return;
+      const userPt = projectPoint(41.2995, 69.2401);
+      const isNightMode = document.body.classList.contains('night-mode');
+      if (!selectedMapPin) setMapLabel(t.weatherCity, '41.3°N 69.2°E');
+
+      const mapShift = shiftOffsets[shiftIdx % shiftOffsets.length];
+      const mapTx = (mapShift[0] * 0.65).toFixed(2);
+      const mapTy = (mapShift[1] * 0.65).toFixed(2);
+
+      const equatorY = projectPoint(0, 0).y.toFixed(1);
+      const gridLinesHtml = `
+        <line x1="20" y1="${equatorY}" x2="780" y2="${equatorY}" stroke="${isNightMode ? 'rgba(255,69,58,0.06)' : 'rgba(255,255,255,0.035)'}" stroke-width="0.7" />
+      `;
+
+      const { declRad, sunLonRad } = getSolarParams(new Date());
+      const sinDecl = Math.sin(declRad);
+      const cosDecl = Math.cos(declRad);
+
+      const calcDayFactor = (lat, lon) => {
+        const latRad = lat * (Math.PI / 180);
+        const lonRad = lon * (Math.PI / 180);
+        const sinElev = Math.sin(latRad) * sinDecl + Math.cos(latRad) * cosDecl * Math.cos(lonRad - sunLonRad);
+        return Math.max(0, Math.min(1, (sinElev + 0.16) / 0.30));
+      };
+
+      let dotsHtml = '';
+      let bordersHtml = '';
+      let countriesHitHtml = '';
+
+      if (atlasData) {
+        for (const pt of atlasData.dots) {
+          const dist = Math.hypot(pt.x - userPt.x, pt.y - userPt.y);
+          if (dist < 4.5) {
+            dotsHtml += `<circle cx="${pt.x}" cy="${pt.y}" r="1.45" fill="#FF453A" opacity="0.95" />`;
+            continue;
+          }
+          const df = calcDayFactor(pt.lat, pt.lon);
+          const op = (0.16 + df * 0.62).toFixed(2);
+          const fill = isNightMode
+            ? `rgba(255,69,58,${op})`
+            : (df > 0.15 && df < 0.72 ? `rgba(255,214,150,${op})` : `rgba(255,255,255,${op})`);
+          dotsHtml += `<circle cx="${pt.x}" cy="${pt.y}" r="1.15" fill="${fill}" />`;
+        }
+        bordersHtml = `<path d="${atlasData.bordersPath}" fill="none" stroke="${isNightMode ? 'rgba(255,69,58,0.20)' : 'rgba(255,255,255,0.14)'}" stroke-width="0.55" stroke-linejoin="round" pointer-events="none" />`;
+        countriesHitHtml = atlasData.countryPaths.map(c => {
+          const safe = c.name.replace(/'/g, "\\'");
+          return `<path class="country-hit" d="${c.d}" onclick="selectMapCountry('${safe}')" />`;
+        }).join('');
+      } else {
+        for (let lat = -52; lat <= 82; lat += 1.55) {
+          for (let lon = -170; lon <= 178; lon += 1.55) {
+            if (!isAnyLand(lat, lon)) continue;
+            const pt = projectLatLon(lat, lon);
+            const dist = Math.hypot(pt.x - userPt.x, pt.y - userPt.y);
+            if (dist < 4.8) {
+              dotsHtml += `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="1.45" fill="#FF453A" opacity="0.95" />`;
+              continue;
+            }
+            const df = calcDayFactor(lat, lon);
+            const op = (0.16 + df * 0.64).toFixed(2);
+            const fill = isNightMode
+              ? `rgba(255,69,58,${op})`
+              : (df > 0.15 && df < 0.72 ? `rgba(255,214,150,${op})` : `rgba(255,255,255,${op})`);
+            dotsHtml += `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="1.15" fill="${fill}" />`;
+          }
+        }
+      }
+
+      // Города (огни на ночной стороне)
+      const citiesHtml = WORLD_CITIES.map(city => {
+        if (city.home) return '';
+        const cp = projectPoint(city.lat, city.lon);
+        const df = calcDayFactor(city.lat, city.lon);
+        const isCityNight = df < 0.35;
+        const fill = isNightMode ? '#FF453A' : (isCityNight ? '#FF9F0A' : 'rgba(255,255,255,0.65)');
+        const op = isCityNight ? '0.9' : '0.45';
+        const r = isCityNight ? '1.75' : '1.3';
+        const glow = isCityNight ? `<circle cx="${cp.x.toFixed(1)}" cy="${cp.y.toFixed(1)}" r="3.6" fill="${isNightMode ? 'rgba(255,69,58,0.22)' : 'rgba(255,159,10,0.24)'}" pointer-events="none" />` : '';
+        return `${glow}<circle cx="${cp.x.toFixed(1)}" cy="${cp.y.toFixed(1)}" r="${r}" fill="${fill}" opacity="${op}" style="cursor:pointer;" onclick="event.stopPropagation(); selectMapCity('${city.name}', '${city.tz}')" />`;
+      }).join('');
+
+      svg.innerHTML = `
+        <g transform="translate(${mapTx}, ${mapTy})">
+          ${gridLinesHtml}
+          ${dotsHtml}
+          ${bordersHtml}
+          ${countriesHitHtml}
+          ${citiesHtml}
+          <circle cx="${userPt.x.toFixed(1)}" cy="${userPt.y.toFixed(1)}" r="6" fill="rgba(255, 69, 58, 0.22)" pointer-events="none">
+            <animate attributeName="r" values="3.5;9.5;3.5" dur="2.6s" repeatCount="indefinite" />
+            <animate attributeName="opacity" values="0.7;0.1;0.7" dur="2.6s" repeatCount="indefinite" />
+          </circle>
+          <circle cx="${userPt.x.toFixed(1)}" cy="${userPt.y.toFixed(1)}" r="2.6" fill="#FF453A" style="cursor:pointer;" onclick="event.stopPropagation(); selectMapCity('Tashkent', 'Asia/Tashkent')" />
+        </g>
+      `;
+    }
+
+    initWorldAtlas();
+
+    setInterval(() => {
+      shiftIdx++;
+      applyPixelShift();
+      renderWorldDotMap();
+    }, 8000);
+    renderWorldDotMap();
+    document.getElementById('weatherTemp').textContent = WEATHER_TEMP[sourceState.weather];
+    updateTrackUI();
+    updateSourceUI();
+
+    if (typeof lucide !== 'undefined') lucide.createIcons();
+  </script>
+</body>
+</html>
