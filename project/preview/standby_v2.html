@@ -306,9 +306,8 @@
 
     /* iOS-style toggle switch */
     .toggle-switch { position: relative; display: inline-flex; align-items: center; width: 32px; height: 18px; border-radius: 999px; cursor: pointer; transition: background 0.25s ease; flex-shrink: 0; }
-    .toggle-switch input { opacity: 0; width: 0; height: 0; position: absolute; }
-    .toggle-switch .thumb { position: absolute; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform 0.22s cubic-bezier(0.34,1.56,0.64,1), background 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.4); }
-    .toggle-switch input:checked ~ .thumb { transform: translateX(14px); }
+        .toggle-switch .thumb { position: absolute; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform 0.22s cubic-bezier(0.34,1.56,0.64,1), background 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.4); }
+    .toggle-switch.on .thumb { transform: translateX(14px); }
     .toggle-switch.on { background: var(--accent-blue); }
     .toggle-switch.off { background: rgba(255,255,255,0.18); }
     body.night-mode .toggle-switch.on { background: var(--accent-red); }
@@ -685,30 +684,21 @@
                       <i data-lucide="timer" class="w-3 h-3"></i>
                       <span id="secondsLabel">Секунды</span>
                     </span>
-                    <label class="toggle-switch on" id="secondsToggleSwitch" onclick="toggleSecondsDisplay()">
-                      <input type="checkbox" checked readonly>
-                      <span class="thumb"></span>
-                    </label>
+                    <div class="toggle-switch on" id="secondsToggleSwitch" role="switch" aria-checked="true" onclick="toggleSecondsDisplay()"><span class="thumb"></span></div>
                   </div>
                   <div class="flex items-center justify-between">
                     <span class="flex items-center gap-1.5" style="color: var(--text-secondary);">
                       <i data-lucide="clock-4" class="w-3 h-3"></i>
                       <span id="timeFormatLabel">Формат 24ч</span>
                     </span>
-                    <label class="toggle-switch off" id="timeFormatSwitch" onclick="toggleTimeFormat()">
-                      <input type="checkbox" readonly>
-                      <span class="thumb"></span>
-                    </label>
+                    <div class="toggle-switch off" id="timeFormatSwitch" role="switch" aria-checked="false" onclick="toggleTimeFormat()"><span class="thumb"></span></div>
                   </div>
                   <div class="flex items-center justify-between">
                     <span class="flex items-center gap-1.5" style="color: var(--text-secondary);">
                       <i data-lucide="cloud-sun" class="w-3 h-3"></i>
                       <span id="weatherSwitchLabel">Погода</span>
                     </span>
-                    <label class="toggle-switch on" id="weatherToggleSwitch" onclick="toggleWeatherWidget()">
-                      <input type="checkbox" checked readonly>
-                      <span class="thumb"></span>
-                    </label>
+                    <div class="toggle-switch on" id="weatherToggleSwitch" role="switch" aria-checked="true" onclick="toggleWeatherWidget()"><span class="thumb"></span></div>
                   </div>
                 </div>
               </div>
