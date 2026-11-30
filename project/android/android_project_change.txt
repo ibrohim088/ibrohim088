@@ -1,0 +1,91 @@
+ANDROID-PROJECT (StandBy) -> standby_v2.html BILAN MOSLASH UCHUN O'ZGARTIRISHLAR RO'YXATI
+==========================================================================================
+
+0. SKRINSHOTLARDA KO'RINGAN NOSOZLIKLAR
+- Ekran portretda chiqyapti. HTML gorizontal (landscape) uchun yozilgan.
+  ForceLandscape.kt loyihada ikki nusxada bor (standby/ va standby/ui/) va hech qayerda chaqirilmagan.
+  DreamService'dagi screenOrientation ishlamayapti.
+- Type.kt dagi bodyLarge (lineHeight 24sp, letterSpacing 0.5sp) hamma Text'ga tushyapti.
+  Shuning uchun satr oralig'i juda katta, vazifa matnlari cho'zilgan, "+14°" harfma-harf qatorlarga bo'linib ketgan.
+- Soat kartasida "ВОСКРЕСЕНЬЕ" ikki qatorga o'tib ketgan, oy nomi "Нояб…" bo'lib kesilgan.
+- Ob-havo kartasida emoji "+14°" ustiga chiqib ketgan, "Макс/Мин" matni ustma-ust tushgan.
+- Emojilar (zaryad, vilka) noto'g'ri chizilyapti. HTML'da lucide ikonkalari.
+
+1. UMUMIY ARXITEKTURA
+- MainActivity hali shablon ("Hello Android"). StandByRoot unga ulanmagan.
+- Tema shablon holatida: Purple ranglar, dynamic color, themes.xml Light parent.
+  Kerak: AMOLED qora tema, HTML tokenlari (accent, radius, ranglar) CompositionLocal orqali.
+- ForceLandscape'ni bittaga qoldirib, StandByRoot'ga o'rash.
+- Punch-hole kamera (chapda) uchun displayCutout inset hisobga olinmagan. HTML'da chap padding 36px.
+
+2. SAHIFA 1: SOAT KARTASI
+- Batareya 84% va "~28 мин" mock. Kerak: BatteryManager (daraja, zaryad holati, qolgan vaqt).
+- 12s/24s (AM/PM bilan) va soniyani yashirish yo'q.
+- Raqam o'lchamlari HTML'dagidek emas (34/28px, aspect 3.8:4.2). Hozir balandlik qattiq 52dp.
+- Digit-box yuqori radial gradienti, soniyaning glow soyasi, soniya fade animatsiyasi yo'q.
+- Ikonkalar: emoji o'rniga vektor ikonkalar.
+- Sana matni uz/ru/en tilida bo'lishi kerak. Hozir faqat rus tilida.
+
+3. SAHIFA 1: OB-HAVO KARTASI
+- Hammasi mock (+14°, +16°/+6°, soatlik 4 ta prognoz).
+- Kerak: real API (Open-Meteo, Google, Samsung manbalari), joylashuv/koordinata, keshlash, yangilash intervali.
+  WMO kodidan ikonkaga o'tkazish. Manifestda INTERNET ruxsati yo'q.
+- Manba tanlash pill'i ("Open-Meteo ⇄") va ob-havoni yashirish toggle'i yo'q.
+- Soatlik prognoz real vaqtga bog'lanishi kerak (21:00, 00:00, 03:00, 06:00 qattiq yozilgan).
+
+4. SAHIFA 1: VAZIFALAR KARTASI
+- Faqat 2 ta mock vazifa, xotirada saqlanadi. Ilova yopilsa yo'qoladi.
+  Kerak: Room DB (gradle'da yo'q) va real manbalar: Google Tasks, Keep, Samsung Notes, Notion.
+- Manba pill'i va manbalar bo'yicha alohida ro'yxatlar yo'q.
+- Check va "+ Добавить" matn/emoji, HTML'da ikonka.
+- Quick-add'dagi klaviatura DreamService ichida ishlashini tekshirish kerak.
+- Matnlar tilga bog'lanmagan.
+
+5. SAHIFA 2: MUSIQA (hozir faqat "Weather / Music / Notifications" matni)
+- Butun karta yo'q: muqova, trek nomi/ijrochi, progress, vaqtlar, prev/play/next,
+  player badge (YouTube, Yandex Music, Telegram).
+- Kerak: MediaSessionManager + MediaController (real trek, muqova, boshqaruv) va Notification access ruxsati.
+
+6. SAHIFA 2: TAQVIM
+- Butun karta yo'q: oy sarlavhasi, hafta kunlari (shanba/yakshanba qizil), kunlar tarmog'i,
+  bugun qizil doirada, voqea nuqtalari.
+- Kerak: CalendarContract + READ_CALENDAR runtime ruxsati, Samsung/Google kalendar manbasini tanlash.
+  Oy va bugun real sanadan olinadi.
+
+7. SAHIFA 2: BILDIRISHNOMALAR
+- Butun karta yo'q: ilova ikonkasi/nomi (rangli), vaqt, sarlavha, matn, "System" badge.
+- Kerak: NotificationListenerService (musiqa bilan umumiy bo'lishi mumkin) va uni manifestga qo'shish.
+
+8. SAHIFA 3: WORLD MAP (hozir faqat "World map" matni)
+- Nuqtali dunyo xaritasi: Natural Earth proyeksiyasi, davlat chegaralari, ekvator chizig'i.
+- Kun/tun hisobi (getSolarParams formulasi), kunduzi yorqin, tunda xira, shom/tong chegarasi iliq rangda.
+- 16 ta shahar nuqtasi (tunda glow), Toshkent pulsatsiyalanuvchi qizil nuqta.
+- Davlat/shaharni bosganda pastki chapdagi pill (nom + mahalliy vaqt yoki koordinata).
+- Kerak: oflayn xarita ma'lumoti (assets), Canvas ustida chizish, hit-testing.
+
+9. SOZLAMALAR PANELI (butunlay yo'q)
+- O'ng pastdagi shisha tugma va o'ngdan chiqadigan panel.
+- Tema (Auto/Light/Night), accent (4 rang), radius (14/26/34),
+  toggle'lar (soniya, 12/24s, ob-havo), til, konnektorlar.
+- Saqlash uchun DataStore (gradle'da yo'q).
+
+10. NIGHT MODE (yo'q)
+- Avto 21:00-07:00 Toshkent vaqti bilan va qo'lda. Hamma ranglar qizil palitraga o'tadi.
+  Muqova va emojilar uchun qizil tint filtri.
+
+11. AMOLED BURN-IN HIMOYASI (yo'q)
+- Har 8 soniyada 6 holatli piksel siljishi (xarita uchun alohida 0.65 koeffitsiyent).
+
+12. TIL (uz/ru/en)
+- Hamma matn kodda qattiq yozilgan (rus). Kerak: strings.xml va values-uz, values-ru, values-en;
+  tizim tilidan aniqlash.
+
+13. KARTALAR KO'RINISHI (AppleCard)
+- Radius qattiq 26dp, sozlanmaydi.
+- HTML'da bor, Androidda yo'q: diagonal "shine" gradienti (155°), ichki yuqori yorug'lik chizig'i,
+  tashqi soya, tungi rejimdagi qizil chegara.
+
+14. MANIFEST VA GRADLE
+- Ruxsatlar: INTERNET, READ_CALENDAR, notification listener servisi, ruxsat so'rash ekrani.
+- Kutubxonalar: Room, DataStore, HTTP klient + JSON, Material Icons (extended), Google API'lar (Tasks).
+- Dream sozlamalari ekrani (android:settings meta-data) yo'q.
