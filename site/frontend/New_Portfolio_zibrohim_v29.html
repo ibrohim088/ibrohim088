@@ -2761,7 +2761,8 @@
         fd.set("subject", "New project order: " + fd.get("project_type") + " — " + fd.get("name"));
         btn.disabled = true; btn.textContent = "Sending…"; st.className = "o-status"; st.textContent = "";
         try {
-          const r = await fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(fd).toString() });
+          // const r = await fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(fd).toString() });
+          const r = await fetch("/stie/api/order.js", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.fromEntries(fd)) });
           if (!r.ok) throw new Error(r.status);
           f.reset();
           st.classList.add("ok");
