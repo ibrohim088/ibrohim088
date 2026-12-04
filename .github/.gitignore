@@ -1,0 +1,4 @@
+assets
+site/*
+.env
+.json
