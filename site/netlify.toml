@@ -1,5 +1,0 @@
-[build]
-  publish = "frontend"
-
-[functions]
-  directory = "api/functions"

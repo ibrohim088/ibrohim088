@@ -1,0 +1,7 @@
+это все будет начнется через 14.12.2026 до началы 2027 года
+
+надо сделать полноценный рабочей версии
+
+1. zibrohim.uz - пока что только landing page как htmml потом естли надо будет рассшырятьса то наод будет делать отдельны полнтценный frontend / backend
+2. wiki.zibrohim.uz - пока что только прототип для того чтобы потом создать полнотценные frontend (vue ts) / backend (node ts) / database (mysql / postgresql)
+3. updating markdown file github

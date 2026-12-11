@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Документация разработчика — wiki.zibrohim.uz</title>
+<meta name="description" content="Документация по фронтенду, бэкенду, базам данных, API и архитектуре.">
+<style>
+  :root {
+    color-scheme: dark;
+    --bar: #151b1c;
+    --bar-ink: #ffffff;
+    --bg: #1b2224;
+    --panel: #232c2f;
+    --ink: #e6eaeb;
+    --muted: #9aa5a9;
+    --line: #34403f;
+    --link: #7fb2ff;
+    --accent: #f7c600;
+    --accent-ink: #222a2c;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 17px;
+    line-height: 1.6;
+  }
+  a { color: var(--link); }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+  /* top bar */
+  .bar { background: var(--bar); color: var(--bar-ink); position: sticky; top: 0; z-index: 10; }
+  .bar .wrap { display: flex; align-items: center; gap: 28px; height: 56px; }
+  .logo { font-weight: 700; font-size: 1.15rem; color: var(--bar-ink); text-decoration: none; letter-spacing: -0.01em; white-space: nowrap; }
+  .logo b { color: var(--accent); font-weight: 700; }
+  .nav { display: flex; gap: 22px; flex: 1; }
+  .nav a { color: #c9d1d3; text-decoration: none; font-size: 0.95rem; }
+  .nav a:hover, .nav a[aria-current] { color: #fff; }
+  .nav a[aria-current] { box-shadow: 0 2px 0 var(--accent); padding: 4px 0; }
+  .gh { display: flex; color: #c9d1d3; }
+  .gh:hover { color: #fff; }
+  .bar a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  /* title */
+  .hero { padding: 48px 0 8px; }
+  h1 { font-size: clamp(1.9rem, 5vw, 2.6rem); line-height: 1.15; margin: 0 0 12px; font-weight: 700; }
+  .lead { color: var(--muted); max-width: 62ch; margin: 0 0 24px; }
+  .find { display: flex; max-width: 520px; }
+  .find input {
+    flex: 1; min-width: 0; font: inherit; color: var(--ink); background: var(--bg);
+    border: 1px solid var(--line); border-right: 0; border-radius: 6px 0 0 6px; padding: 10px 14px;
+  }
+  .find input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  .find span {
+    background: var(--accent); color: var(--accent-ink); font-weight: 600;
+    padding: 10px 18px; border-radius: 0 6px 6px 0; display: flex; align-items: center;
+  }
+  .meta { margin-top: 14px; color: var(--muted); font-size: 0.9rem; }
+  .meta a { color: var(--muted); }
+
+  /* contents */
+  h2.toc { font-size: 1.6rem; margin: 40px 0 8px; }
+  .toc-lead { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tab {
+    font: inherit; font-size: 0.95rem; cursor: pointer; color: var(--ink);
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: 10px; padding: 7px 16px; line-height: 1.3;
+  }
+  .tab small { display: inline; margin-left: 6px; color: var(--muted); font-size: 0.8rem; }
+  .tab:hover { border-color: var(--accent); }
+  .tab[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+  .tab[aria-selected="true"] small { color: var(--accent-ink); opacity: 0.75; }
+  .tab:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+
+  .panel { padding: 28px 0 8px; }
+  .panel h2 { font-size: 1.5rem; margin: 0 0 6px; }
+  .panel > p { color: var(--muted); margin: 0 0 24px; max-width: 70ch; }
+  .sub { font-size: 1.05rem; margin: 22px 0 10px; }
+  .sub.soon { margin-top: 56px; }
+  .grid { display: flex; flex-wrap: wrap; gap: 8px 28px; }
+  .card { display: block; padding: 2px 0; color: var(--link); text-decoration: none; }
+  .card h3 { margin: 0; font-size: 1rem; font-weight: 400; color: inherit; }
+  .card:hover { text-decoration: underline; }
+  .card:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+  .card.soon { color: var(--muted); }
+  .card .from { display: block; font-size: 0.8rem; color: var(--muted); }
+  .empty { color: var(--muted); padding: 24px 0; }
+
+  footer { margin-top: 64px; border-top: 1px solid var(--line); padding: 24px 0 40px; color: var(--muted); font-size: 0.92rem; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+  footer a { color: var(--muted); }
+
+  @media (max-width: 640px) {
+    .nav { display: none; }
+    .bar .wrap { justify-content: space-between; }
+    .tabs { flex-wrap: nowrap; overflow-x: auto; gap: 4px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab { flex: 0 0 auto; white-space: nowrap; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="wrap">
+    <a class="logo" href="/">wiki.zibrohim.uz</a>
+    <nav class="nav">
+      <a href="/" aria-current="page">Документация</a>
+    </nav>
+    <a class="gh" href="https://github.com/ibrohim088" target="_blank" rel="noopener" aria-label="GitHub">
+      <svg viewBox="0 0 16 16" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+    </a>
+  </div>
+</div>
+
+<div class="wrap">
+  <section class="hero">
+    <h1>Документация разработчика</h1>
+    <p class="lead">Заметки и шпаргалки по технологиям, с которыми я работаю: от вёрстки и серверной разработки до архитектуры и процессов.</p>
+    <div class="find">
+      <input id="q" type="search" placeholder="Найти тему, например Git или SOLID" aria-label="Поиск по темам" autocomplete="off">
+      <span>Найти</span>
+    </div>
+    <p class="meta" id="count"></p>
+  </section>
+
+  <main id="contents">
+    <h2 class="toc">Содержание</h2>
+    <p class="toc-lead">Темы разбиты по разделам. Выберите раздел ниже или воспользуйтесь поиском.</p>
+    <div class="tabs" id="tabs" role="tablist" aria-label="Разделы"></div>
+    <section class="panel" id="panel" role="tabpanel" aria-live="polite"></section>
+  </main>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Этот сайт находится на этапе разработки.</span>
+  </div>
+</footer>
+
+<script>
+  // Редактируйте здесь: [название, ссылка]. Когда появится страница, замените '#' на её адрес.
+  var DATA = [
+    { id: 'frontend', tab: 'Фронтенд', name: 'Вёрстка и фронтенд',
+      desc: 'Всё, что работает в браузере: от разметки страницы до интерактивных интерфейсов.',
+      topics: [
+        ['HTML', '#'],
+        ['CSS', '#'],
+        ['JavaScript', '#'],
+        ['Vue', '#']
+      ] },
+    { id: 'backend', tab: 'Бэкенд', name: 'Серверная разработка',
+      desc: 'Серверная часть: обработка запросов, бизнес-логика, работа с данными.',
+      topics: [
+        ['Node.js + Express', '#'],
+        ['C#', '#']
+      ] },
+    { id: 'db', tab: 'Базы данных', name: 'Базы данных',
+      desc: 'Хранение и выборка данных в реляционных и документных базах.',
+      topics: [
+        ['SQL (MySQL / PostgreSQL)', '#'],
+        ['MongoDB', '#']
+      ] },
+    { id: 'tools', tab: 'Инструменты', name: 'Инструменты и хранение файлов',
+      desc: 'Инструменты, без которых не обходится ни один проект.',
+      topics: [
+        ['Git', '#'],
+        ['AWS S3', '#']
+      ] },
+    { id: 'api', tab: 'API', name: 'API и документация сервисов',
+      desc: 'Как сервисы общаются между собой и как это описывать.',
+      topics: [
+        ['REST API', '#'],
+        ['CRUD', '#'],
+        ['Swagger', '#']
+      ] },
+    { id: 'arch', tab: 'Архитектура', name: 'Архитектура, принципы и процессы',
+      desc: 'Принципы и процессы, которые делают код понятным и поддерживаемым.',
+      topics: [
+        ['DRY', '#'],
+        ['KISS', '#'],
+        ['SOLID', '#'],
+        ['YAGNI', '#'],
+        ['Design Patterns', '#'],
+        ['Design Principles / Design System', '#'],
+        ['SDLC', '#']
+      ] },
+    { id: 'soon', tab: 'В планах', name: 'Дополнительно / В планах', soon: true,
+      desc: 'Эти темы появятся позже.',
+      topics: [
+        ['TypeScript', '#'],
+        ['React', '#']
+      ] }
+  ];
+
+  var tabsEl = document.getElementById('tabs');
+  var panel = document.getElementById('panel');
+  var input = document.getElementById('q');
+  var count = document.getElementById('count');
+  var toc = document.querySelector('.toc');
+  var tocLead = document.querySelector('.toc-lead');
+
+  function plural(n) {
+    var a = n % 10, b = n % 100;
+    if (a === 1 && b !== 11) return 'тема';
+    if (a >= 2 && a <= 4 && (b < 10 || b >= 20)) return 'темы';
+    return 'тем';
+  }
+  function card(t, soon, from) {
+    return '<a class="card' + (soon ? ' soon' : '') + '" href="' + t[1] + '">' +
+      (from ? '<span class="from">' + from + '</span>' : '') +
+      '<h3>' + t[0] + '</h3></a>';
+  }
+
+  var total = DATA.reduce(function (s, g) { return s + g.topics.length; }, 0);
+  var current = 0;
+  var ALL = { id: 'all', tab: 'Все темы', name: 'Все темы', all: true,
+    desc: 'Полный список тем документации по разделам.',
+    topics: DATA.reduce(function (a, g) { return a.concat(g.topics); }, []) };
+  var TABS = [ALL].concat(DATA);
+
+  TABS.forEach(function (g, i) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'tab';
+    b.setAttribute('role', 'tab');
+    b.innerHTML = g.tab + '<small>' + g.topics.length + ' ' + plural(g.topics.length) + '</small>';
+    b.addEventListener('click', function () { select(i, true); });
+    tabsEl.appendChild(b);
+  });
+
+  function select(i, setHash) {
+    current = i;
+    var g = TABS[i];
+    [].forEach.call(tabsEl.children, function (b, k) { b.setAttribute('aria-selected', k === i ? 'true' : 'false'); });
+    var body = g.all
+      ? DATA.map(function (d) {
+          return '<h3 class="sub' + (d.soon ? ' soon' : '') + '">' + d.name + '</h3><div class="grid">' +
+            d.topics.map(function (t) { return card(t, d.soon); }).join('') + '</div>';
+        }).join('')
+      : '<div class="grid">' + g.topics.map(function (t) { return card(t, g.soon); }).join('') + '</div>';
+    panel.innerHTML = '<h2>' + g.name + '</h2><p>' + g.desc + '</p>' + body;
+    if (setHash) history.replaceState(null, '', '#' + g.id);
+  }
+
+  function search() {
+    var term = input.value.trim().toLowerCase();
+    var searching = term.length > 0;
+    tabsEl.style.display = searching ? 'none' : '';
+    toc.style.display = tocLead.style.display = searching ? 'none' : '';
+    if (!searching) {
+      count.textContent = total + ' ' + plural(total) + ' в документации';
+      select(current, false);
+      return;
+    }
+    var html = '', n = 0;
+    DATA.forEach(function (g) {
+      g.topics.forEach(function (t) {
+        if (t[0].toLowerCase().indexOf(term) !== -1) { html += card(t, g.soon, g.name); n++; }
+      });
+    });
+    count.textContent = 'Найдено: ' + n + ' ' + plural(n);
+    panel.innerHTML = n ? '<div class="grid">' + html + '</div>' : '<p class="empty">Ничего не найдено. Попробуйте другое слово.</p>';
+  }
+  input.addEventListener('input', search);
+
+  var start = TABS.findIndex(function (g) { return '#' + g.id === location.hash; });
+  select(start > -1 ? start : 0, false);
+  count.textContent = total + ' ' + plural(total) + ' в документации';
+</script>
+</body>
+</html>
