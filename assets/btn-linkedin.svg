@@ -1,8 +1,8 @@
 <svg width="132" height="40" viewBox="0 0 132 40" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="LinkedIn" xmlns:c2pa="http://c2pa.org/manifest">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#1C232D"/>
-      <stop offset="1" stop-color="#11161D"/>
+      <stop offset="0" stop-color="#0D1117"/>
+      <stop offset="1" stop-color="#0D1117"/>
     </linearGradient>
     <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#0A66C2"/>

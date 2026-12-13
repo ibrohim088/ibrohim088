@@ -8,24 +8,26 @@
 
 ## About
 
-Software engineer from Tashkent. I build web applications end to end — interface, server, database — and test them like a QA engineer. I enjoy taking real projects from planning and structure to final delivery, with attention to detail and products that are easy to use.
+Software engineer from Tashkent. I build web applications end to end — interface, server, database — and test them like a QA engineer. I take real projects from planning to delivery: I have shipped a full client platform to production and built a working prototype in a single day at a hackathon.
 
 Working on both sides of software gives me a practical advantage: as a developer I know where bugs usually hide, and as a QA tester I know how a real user breaks things. I care about clean structure, clear error handling, readable code, and interfaces that work in more than one language.
 
 **What I do**
-- Build full-stack web platforms: customer storefront, admin panel, REST API, database
+- Build full-stack web platforms with Vue 3, TypeScript, Node.js and Express: storefront, admin panel, REST API, database
 - Design role-based systems (admin, florist, courier) with separate workspaces
 - Create bilingual (Uzbek/Russian) interfaces and content management
+- Prototype product ideas fast under a deadline, from problem to live demo
 - Test products manually: requirements review, test cases, bug reports
 
-**Currently:** QA Tester at **Faktura.uz**, freelance full-stack developer, student at **PDP University**.
+**Currently:** QA Tester at **Faktura.uz**, freelance full-stack developer, student and peer mentor at **PDP University**.
+
+**Latest:** built **Boramizmi AI** with team Unique at the **Lumora × Samsung Hackathon** (Tashkent, December 2026).
 
 ## Contacts
 
 <p>
 <a href="https://www.linkedin.com/in/ibrohim-zokirjonov/"><img src="assets/btn-linkedin.svg" alt="LinkedIn" height="36"></a>
 <a href="https://t.me/Ibrohim_zokirjonov"><img src="assets/btn-telegram.svg" alt="Telegram" height="36"></a>
-<a href="mailto:ibrohimzokirjonov917@gmail.com"><img src="assets/btn-gmail.svg" alt="Gmail" height="36"></a>
 <a href="https://docs.google.com/document/d/1MavGOOkAUEL7EsaKkyvUc8CEG1Bdn_-E/edit?usp=sharing&ouid=102202098327476808894&rtpof=true&sd=true"><img src="assets/btn-resume.svg" alt="Resume" height="36"></a>
 </p>
 
@@ -79,6 +81,26 @@ Online store, admin panel, and Telegram bot for a flower business in Andijan. Bu
 
 <img src="https://ibrohim088-assets.s3.eu-north-1.amazonaws.com/peony-hero.png" alt="Peony Flowers Studio — hero section" width="100%">
 
+## Hackathon
+
+**Boramizmi AI** · Lumora × Samsung Hackathon, IT Case C · Tashkent, 13 December 2026 · Team **Unique**
+
+A trust platform for recreational destinations: visitors see what a place actually looks like right now, instead of relying on promotional photos and Instagram videos.
+
+- Live CCTV analysis with AI and computer vision: are the pool, café, or restaurant open, how crowded is the place, what is its condition
+- Privacy by design: footage is anonymized, no identifiable images or videos of people are stored
+- Review and Destination Checker: suspicious photos, videos, or reviews are marked verified, suspicious, misleading, or needs investigation
+- 3D / VR tours of real facilities captured on site
+- Reports from users with evidence, plus scheduled re-inspections to keep data accurate
+
+**Stack:** Vue 3, TypeScript, Vite, Vue Router, Netlify
+
+<p>
+<a href="https://hackathon.zibrohim.uz">hackathon.zibrohim.uz</a>
+</p>
+
+<img src="https://ibrohim088-assets.s3.eu-north-1.amazonaws.com/hackathon-lumora.png" alt="Boramizmi AI — Lumora × Samsung Hackathon" width="100%">
+
 ## GitHub & LinkedIn
 
 <p>
@@ -86,10 +108,6 @@ Online store, admin panel, and Telegram bot for a flower business in Andijan. Bu
 <a href="https://www.linkedin.com/in/ibrohim-zokirjonov/"><img src="assets/linkedin-card.svg" alt="LinkedIn profile" width="49%"></a>
 </p>
 
-<p>
-  <img src="./github-metrics.svg" alt="GitHub stats" height="300">
-  <img src="./github-languages.svg" alt="Top languages" height="300">
-</p>
 
 ## Contributions
 

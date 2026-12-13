@@ -2,8 +2,8 @@
   role="img" aria-label="Telegram" xmlns:c2pa="http://c2pa.org/manifest">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#1C232D" />
-      <stop offset="1" stop-color="#11161D" />
+      <stop offset="0" stop-color="#0D1117" />
+      <stop offset="1" stop-color="#0D1117" />
     </linearGradient>
     <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#26A5E4" />
