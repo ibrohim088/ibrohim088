@@ -4,4 +4,5 @@
 
 1. zibrohim.uz - пока что только landing page как htmml потом естли надо будет рассшырятьса то наод будет делать отдельны полнтценный frontend / backend
 2. wiki.zibrohim.uz - пока что только прототип для того чтобы потом создать полнотценные frontend (vue ts) / backend (node ts) / database (mysql / postgresql)
-3. updating markdown file github
+3. add hackathon.zibrohim.uz - добавить
+4. updating markdown file github
