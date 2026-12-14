@@ -33,3 +33,9 @@ site/
     wiki/         https://wiki.zibrohim.uz
     hackathon/
         <исполнитель>/    https://h<исполнитель>.zibrohim.uz
+
+
+что будем делать сейчас подключем
+1. github/ibrohim088 branch site/wiki - надо подключить с netlify надо там подключить этот с этим репоситори и с веткой
+2. надо перенести код с репозиторе hackathon в ibrohim088 вветку site надо перенести в папку hackathon
+3. потом надо сделать суб домен (hlumora.zibrohim.uz) потом соеденить с ibrohim088 branch site folder hackathon/lumora
